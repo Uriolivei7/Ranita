@@ -144,7 +144,7 @@
   },
   {
     "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/DoramasflixProvider.cs3",
-    "status": 1,
+    "status": 0,
     "version": 4,
     "apiVersion": 1,
     "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
@@ -943,5 +943,25 @@
     "iconUrl": "https://i.pinimg.com/736x/05/77/13/057713e1cdd9f3c53049d79f27067a97.jpg",
     "language": "en",
     "fileSize": 19000
+  },
+  {
+    "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/DoramasiaProvider.cs3",
+    "status": 1,
+    "version": 1,
+    "apiVersion": 1,
+    "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
+    "name": "Doramasia",
+    "internalName": "DoramasiaProvider",
+    "authors": [
+      "Ranita"
+    ],
+    "description": "https://doramasia.com/",
+    "tvTypes": [
+      "AsianDrama",
+      "Movie"
+    ],
+    "iconUrl": "https://assets.seriesapi.co/brands/doramasia/favicon/favicon-1784588349404-32.png",
+    "language": "mx",
+    "fileSize": 87000
   }
 ]
