@@ -36,11 +36,19 @@ class LamovieProvider : MainAPI() {
                     builder.header("Referer", ref)
                 }
 
+                val isVimeos = url.contains("vimeos.zip") || url.contains("vimeos.net")
                 builder.header("User-Agent", USER_AGENT)
-                    .header("Connection", "close")
                     .header("Cache-Control", "no-cache, no-store, must-revalidate")
                     .header("Pragma", "no-cache")
                     .header("Expires", "0")
+
+                if (isVimeos) {
+                    val cred = Vimeos.creds[extractorLink.url]
+                    if (!cred.isNullOrBlank()) builder.header("X-XVS-Playback", cred)
+                    Log.d(TAG, "intercept vimeos path=${request.url.encodedPath} cred=${!cred.isNullOrBlank()}")
+                } else {
+                    builder.header("Connection", "close")
+                }
 
                 return chain.proceed(builder.build())
             }
@@ -313,8 +321,12 @@ class LamovieProvider : MainAPI() {
             return false
         }
 
-        val response = try { parseJson<PlayerResponse>(res) } catch (e: Exception) { null }
+        val response = try { parseJson<PlayerResponse>(res) } catch (e: Exception) {
+            Log.e(TAG, "Logs Error: No se pudo parsear player (len=${res.length}): ${e.message}")
+            null
+        }
         val embeds = response?.data?.embeds ?: emptyList()
+        Log.d(TAG, "Logs: player embeds=${embeds.size} downloads=${response?.data?.downloads?.size ?: 0}")
 
         val safeSubCallback: (SubtitleFile) -> Unit = { sub ->
             if (sub.lang.isBlank()) {
@@ -324,33 +336,52 @@ class LamovieProvider : MainAPI() {
             }
         }
 
+        val collected = mutableListOf<ExtractorLink>()
+        val collect: (ExtractorLink) -> Unit = { link ->
+            if (link.url.isNotBlank()) collected.add(link)
+        }
         embeds.forEach { embed ->
             val rawUrl = embed.url ?: return@forEach
-
             val embedUrl = rawUrl.replace("\\/", "/").trim()
-            Log.d(TAG, "Logs: Procesando URL limpia: $embedUrl")
-
+            var target = embedUrl
             if (embedUrl.contains("la.movie/embed.html")) {
                 try {
                     val doc = app.get(embedUrl, referer = "$mainUrl/").document
                     val realUrl = doc.select("iframe").attr("src").replace("\\/", "/").trim()
-
-                    if (realUrl.isNotBlank()) {
-                        Log.d(TAG, "Logs: Iframe interno encontrado: $realUrl")
-                        loadExtractor(realUrl, "$mainUrl/", safeSubCallback, callback)
-                    }
+                    if (realUrl.isNotBlank()) target = realUrl
                 } catch (e: Exception) {
                     Log.e(TAG, "Logs Error: Fallo en el iframe -> ${e.message}")
                 }
-            } else {
-                loadExtractor(embedUrl, "$mainUrl/", safeSubCallback, callback)
+            }
+            Log.d(TAG, "Logs: Procesando $target")
+            try {
+
+                when {
+                    target.contains("vimeos.net") -> Vimeos().getUrl(target, "$mainUrl/", safeSubCallback, collect)
+                    target.contains("goodstream") -> GoodstreamExtractor().getUrl(target, "$mainUrl/", safeSubCallback, collect)
+                    else -> loadExtractor(target, "$mainUrl/", safeSubCallback, collect)
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Logs Error: extractor ${e::class.simpleName}: ${e.message}")
             }
         }
-        return true
+        collected.distinctBy { it.url }.forEach { link ->
+            callback(newExtractorLink(name, link.name, link.url, link.type) {
+                this.quality = link.quality
+                this.referer = link.referer
+                this.headers = link.headers
+                this.extractorData = link.extractorData
+            })
+        }
+        Log.d(TAG, "Logs: loadLinks emitidos=${collected.size} para id=$cleanId")
+        return collected.isNotEmpty()
     }
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     data class PlayerResponse(val data: PlayerData?)
+    @JsonIgnoreProperties(ignoreUnknown = true)
     data class PlayerData(val embeds: List<EmbedItem>?, val downloads: List<EmbedItem>?)
+    @JsonIgnoreProperties(ignoreUnknown = true)
     data class EmbedItem(val url: String?)
 
     data class ApiResponse(val data: DataContainer?)
