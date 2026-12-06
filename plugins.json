@@ -2,7 +2,7 @@
   {
     "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/SoloLatinoProvider.cs3",
     "status": 1,
-    "version": 23,
+    "version": 24,
     "apiVersion": 1,
     "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
     "name": "SoloLatino",
@@ -19,7 +19,7 @@
     ],
     "iconUrl": "https://sololatino.net/images/logo.png",
     "language": "mx",
-    "fileSize": 141000
+    "fileSize": 143000
   },
   {
     "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/PlushdProvider.cs3",
