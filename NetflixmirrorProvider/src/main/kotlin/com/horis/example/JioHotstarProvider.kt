@@ -10,7 +10,7 @@ import okhttp3.Interceptor
 class JioHotstarProvider : MainAPI() {
     override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries, TvType.Anime, TvType.AsianDrama)
     override var lang = "en"
-    override var mainUrl = "https://net52.cc"
+    override var mainUrl = "https://net89.cc"
     override var name = "JioHotstar"
     override val hasMainPage = true
 

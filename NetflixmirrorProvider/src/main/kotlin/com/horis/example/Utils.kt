@@ -198,8 +198,8 @@ suspend fun bypass(mainUrl: String): String {
         "Cache-Control" to "max-age=0",
         "Connection" to "keep-alive",
         "Content-Type" to "application/x-www-form-urlencoded",
-        "Origin" to "https://net22.cc",
-        "Referer" to "https://net22.cc/verify2",
+        "Origin" to "https://net89.cc",
+        "Referer" to "https://net89.cc/verify2",
         "sec-ch-ua" to "\"Google Chrome\";v=\"147\", \"Not.A/Brand\";v=\"8\", \"Chromium\";v=\"147\"",
         "sec-ch-ua-mobile" to "?0",
         "sec-ch-ua-platform" to "\"Windows\"",
@@ -218,7 +218,7 @@ suspend fun bypass(mainUrl: String): String {
         .followSslRedirects(false)
         .build()
     val request = okhttp3.Request.Builder()
-        .url("https://net52.cc/verify.php")
+        .url("https://net89.cc/verify.php")
         .post(formBody)
         .apply { headers.forEach { (k, v) -> addHeader(k, v) } }
         .build()
@@ -247,7 +247,7 @@ suspend fun bypass(mainUrl: String): String {
                 try {
                     val tHashCookie = "t_hash_t=$newCookie"
                     val verify2Resp = client.newCall(okhttp3.Request.Builder()
-                        .url("https://net22.cc/verify2")
+                        .url("https://net89.cc/verify2")
                         .header("Cookie", tHashCookie)
                         .apply { headers.forEach { (k, v) -> if (k != "Content-Type") addHeader(k, v) } }
                         .build()
@@ -270,6 +270,16 @@ suspend fun bypass(mainUrl: String): String {
         Log.d("BYPASS", "verify.php failed: ${e.message}")
         NetflixMirrorStorage.clearCookie()
     }
+
+    try {
+        Log.d("BYPASS", "POST fallo, probando WebView verify2...")
+        val wvCookie = webViewBypass("https://net89.cc")
+        if (!wvCookie.isNullOrBlank()) {
+            NetflixMirrorStorage.saveCookie(wvCookie)
+            Log.d("BYPASS", "Got token via WebView")
+            return wvCookie
+        }
+    } catch (_: Exception) { }
     return ""
 }
 
@@ -279,35 +289,19 @@ suspend fun getNewTvUserToken(apiBase: String, ott: String): String {
         Log.d("USERTOKEN", "Using cached user token")
         return savedToken
     }
-    Log.d("USERTOKEN", "Fetching new user token for ott=$ott")
 
-    val tHash = try { bypass("") } catch (_: Exception) { "" }
-    val baseHeaders = buildNewTvHeaders(ott, emptyMap()) + mapOf("Cookie" to "t_hash_t=$tHash")
-
-    val step1 = try { app.get("$apiBase/newtv/otp.php?ott=$ott", headers = baseHeaders).text } catch (_: Exception) { "{}" }
-    Log.d("USERTOKEN", "step1=${step1.take(300)}")
-    val step1Parsed = tryParseJson<NewTvOtpResponse>(step1)
-    if (step1Parsed?.usertoken != null && step1Parsed.usertoken.length > 10) {
-        NetflixMirrorStorage.saveFullCookie(step1Parsed.usertoken)
-        return step1Parsed.usertoken
-    }
-
-    val otpCode = Regex("""(\d{4,8})""").find(step1Parsed?.pub_msg ?: "")?.groupValues?.get(1) ?: "111111"
-    Log.d("USERTOKEN", "step2 trying GET with otp=$otpCode")
-    try {
-        val step2 = app.get("$apiBase/newtv/otp.php?ott=$ott&otp=$otpCode", headers = baseHeaders).text
-        Log.d("USERTOKEN", "step2=${step2.take(300)}")
-        val step2Parsed = tryParseJson<NewTvOtpResponse>(step2)
-        if (step2Parsed?.usertoken != null && step2Parsed.usertoken.length > 10) {
-            NetflixMirrorStorage.saveFullCookie(step2Parsed.usertoken)
-            Log.d("USERTOKEN", "Got user token: ${step2Parsed.usertoken.take(60)}")
-            return step2Parsed.usertoken
-        }
-        Log.d("USERTOKEN", "step2 no usertoken: ${step2Parsed?.pub_msg}")
+    val otpHeaders = buildNewTvHeaders(ott, emptyMap()) + mapOf("otp" to "111111")
+    return try {
+        val resp = app.get("$apiBase/newtv/otp.php", headers = otpHeaders, timeout = 15L)
+        val parsed = tryParseJson<NewTvOtpResponse>(resp.text)
+        val token = parsed?.usertoken?.takeIf { it.length > 10 }.orEmpty()
+        if (token.isNotBlank()) NetflixMirrorStorage.saveFullCookie(token)
+        Log.d("USERTOKEN", "otp header -> token=${token.take(20)} status=${parsed?.status} len=${resp.text.length}")
+        token
     } catch (e: Exception) {
-        Log.d("USERTOKEN", "step2 GET failed: ${e.message}")
+        Log.w("USERTOKEN", "otp fallo: ${e.message}")
+        ""
     }
-    return ""
 }
 
 private suspend fun webViewBypass(mainUrl: String): String? {
@@ -317,66 +311,56 @@ private suspend fun webViewBypass(mainUrl: String): String? {
             suspendCoroutine<String?> { cont ->
                 var finished = false
                 val handler = Handler(Looper.getMainLooper())
-                val timeout = Runnable {
-                    if (!finished) {
-                        finished = true
-                        Log.e("BYPASS", "WebView timeout")
-                        cont.resume(null)
-                    }
+                fun finish(value: String?) {
+                    if (finished) return
+                    finished = true
+                    handler.removeCallbacksAndMessages(null)
+                    try { cont.resume(value) } catch (_: Throwable) {}
                 }
-                handler.postDelayed(timeout, 5000)
+
+                handler.postDelayed({ Log.e("BYPASS", "WebView timeout"); finish(null) }, 45000)
 
                 val view = WebView(ctx).apply {
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
                     settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
                     settings.cacheMode = WebSettings.LOAD_DEFAULT
+                    settings.userAgentString = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36"
                 }
+
+                fun checkCookie() {
+                    if (finished) return
+                    try {
+                        val cookies = CookieManager.getInstance().getCookie(mainUrl) ?: ""
+                        val tHash = cookies.split(";").firstOrNull {
+                            it.trim().startsWith("t_hash_t=")
+                        }?.substringAfter("=")?.trim()
+                        if (!tHash.isNullOrBlank() && tHash.length > 10) {
+                            Log.e("BYPASS", "WebView got t_hash_t")
+                            finish(tHash)
+                        }
+                    } catch (_: Throwable) {}
+                }
+
+                val poll = object : Runnable {
+                    override fun run() {
+                        if (finished) return
+                        checkCookie()
+                        handler.postDelayed(this, 2000L)
+                    }
+                }
+                handler.postDelayed(poll, 2000L)
+
                 view.webViewClient = object : WebViewClient() {
                     override fun onPageFinished(view: WebView, url: String) {
-                        if (finished) return
                         Log.e("BYPASS", "WebView onPageFinished url=${url.take(80)}")
-                        view.evaluateJavascript(
-                            "document.body.innerText.substring(0, 500)",
-                        ) { text ->
-                            if (finished) return@evaluateJavascript
-                            val bodyText = text?.trim('"')?.replace("\\\"", "\"")
-                                ?.replace("\\n", "\n")?.replace("\\t", "\t") ?: ""
-                            Log.e("BYPASS", "WebView body=${bodyText.take(200)}")
-                            if (bodyText.contains("Just a moment") || bodyText.contains("Checking")) {
-
-                                Log.e("BYPASS", "Still on Cloudflare challenge, waiting...")
-                                return@evaluateJavascript
-                            }
-
-                            val cookies = CookieManager.getInstance().getCookie(url) ?: ""
-                            Log.e("BYPASS", "WebView cookies=${cookies.take(200)}")
-                            val tHash = cookies.split(";").firstOrNull {
-                                it.trim().startsWith("t_hash_t=")
-                            }?.substringAfter("=")?.trim()
-                            if (tHash != null && tHash.length > 10) {
-                                finished = true; handler.removeCallbacks(timeout)
-                                cont.resume(tHash)
-                            } else {
-                                if (bodyText.startsWith("{")) {
-                                    val parsed = tryParseJson<NewTvTokenResponse>(bodyText)
-                                    val hash = parsed?.token_hash
-                                    if (hash != null && hash.length > 10) {
-                                        finished = true; handler.removeCallbacks(timeout)
-                                        cont.resume(hash)
-                                        return@evaluateJavascript
-                                    }
-                                }
-                                Log.e("BYPASS", "No token yet — waiting for reCAPTCHA completion or timeout")
-                            }
+                        view.evaluateJavascript("document.title") { t ->
+                            Log.e("BYPASS", "WebView title=${(t ?: "").take(80)}")
                         }
-                    }
-                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                        Log.e("BYPASS", "WebView nav to ${request.url.toString().take(80)}")
-                        return false
+                        checkCookie()
                     }
                 }
-                view.loadUrl("$mainUrl/verify.php")
+                view.loadUrl("$mainUrl/verify2")
             }
         }
     } catch (e: Exception) {
@@ -459,7 +443,26 @@ fun decodeBase64(value: String): String = String(Base64.decode(value, Base64.DEF
 private var resolvedApiUrl: String = ""
 private var cachedRawTokenHash: String = ""
 
-suspend fun resolveApiUrl(): String = "https://net52.cc"
+suspend fun resolveApiUrl(): String {
+    if (resolvedApiUrl.isNotBlank()) return resolvedApiUrl
+    for (encoded in newTvDomains) {
+        try {
+            val base = decodeBase64(encoded).trimEnd('/')
+            val resp = app.get("$base/checknewtv.php", headers = newTvBaseHeaders, timeout = 10L)
+            val tokenHash = tryParseJson<NewTvTokenResponse>(resp.text)?.token_hash
+                ?.takeIf { it.isNotBlank() }
+            if (tokenHash != null) {
+                cachedRawTokenHash = tokenHash
+                resolvedApiUrl = decodeBase64(tokenHash).trimEnd('/')
+                Log.d("Netmirror", "apiBase resuelto=$resolvedApiUrl desde=$base")
+                return resolvedApiUrl
+            }
+        } catch (_: Exception) { }
+    }
+
+    resolvedApiUrl = "https://tv.imgcdn.kim"
+    return resolvedApiUrl
+}
 
 fun buildVerticalPosterUrl(id: String, ott: String = "nf"): String {
     return when (ott) {
@@ -725,7 +728,7 @@ data class PlaylistItem(
     val tracks: List<PlaylistTrack>? = null
 )
 
-val playPhpDomains = listOf("https://net52.cc", "https://net22.cc")
+val playPhpDomains = listOf("https://net89.cc", "https://net11.cc", "https://net27.cc")
 
 val customMasters = java.util.concurrent.ConcurrentHashMap<String, String>()
 private val customMastersLogged = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -734,11 +737,11 @@ fun setCustomMaster(id: String, master: String) {
     val filtered = master.lines().filter { line ->
         val t = line.trim()
         !t.startsWith("#EXT-X-IMAGE-STREAM-INF") &&
-                !t.startsWith("#EXT-X-MEDIA:TYPE=IMAGE") &&
-                !t.contains("s21.freecdn") &&
-                !t.contains("freecdn4") &&
-                !t.contains("preview") &&
-                !t.contains("jpg")
+        !t.startsWith("#EXT-X-MEDIA:TYPE=IMAGE") &&
+        !t.contains("s21.freecdn") &&
+        !t.contains("freecdn4") &&
+        !t.contains("preview") &&
+        !t.contains("jpg")
     }.joinToString("\n")
     val removed = master.lines().size - filtered.lines().size
     if (removed > 0) {
@@ -855,8 +858,8 @@ fun m3u8CdnFixInterceptor(): Interceptor {
             Log.d("Netmirror", "M3U8 OK: $url len=${body.length} hasBrokenCdn=${body.contains("https:///files/")} in=${inParam?.take(50)}")
             var fixed = body
             if (fixed.contains("https:///files/")) {
-                fixed = fixed.replace("https:///files/", "https://net11.cc/hls/")
-                Log.d("Netmirror", "CDN fix broken →net11.cc/hls/: $url")
+                fixed = fixed.replace("https:///files/", "https://net89.cc/hls/")
+                Log.d("Netmirror", "CDN fix broken →net89.cc/hls/: $url")
                 Log.d("Netmirror", "Fixed broken CDN URLs (→net11.cc/hls/): $url")
             }
             val relSegmentRegex = Regex("^(?!#)([^\n\r]+)$", RegexOption.MULTILINE)
@@ -929,7 +932,7 @@ suspend fun getPlaylistUrl(
         return null
     }
     val cleanHash = playHash.split("::").take(3).joinToString("::")
-    val hlsDomains = listOf("https://net52.cc", "https://net22.cc").distinct()
+    val hlsDomains = listOf("https://net89.cc", "https://net11.cc", "https://net27.cc").distinct()
     var tracks: List<PlaylistTrack> = emptyList()
     var sourceUrl: String? = null
     val plCookie = cookie

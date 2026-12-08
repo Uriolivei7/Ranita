@@ -202,7 +202,7 @@
   {
     "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/NetflixmirrorProvider.cs3",
     "status": 1,
-    "version": 13,
+    "version": 14,
     "apiVersion": 1,
     "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
     "name": "NetMirror",
@@ -217,9 +217,9 @@
       "Anime",
       "AsianDrama"
     ],
-    "iconUrl": "https://net52.cc/img/nf2/icon_x192.png",
+    "iconUrl": "https://net89.cc/img/nf2/icon_x192.png",
     "language": "en",
-    "fileSize": 119000
+    "fileSize": 125000
   },
   {
     "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/HenaojaraProvider.cs3",

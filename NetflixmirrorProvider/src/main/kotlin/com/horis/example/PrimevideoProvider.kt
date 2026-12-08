@@ -13,7 +13,7 @@ import org.jsoup.Jsoup
 class PrimevideoProvider : MainAPI() {
     override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries)
     override var lang = "en"
-    override var mainUrl = "https://net52.cc"
+    override var mainUrl = "https://net89.cc"
     override var name = "PrimeVideo"
     override val hasMainPage = true
     private val ott = "pv"
@@ -76,14 +76,15 @@ class PrimevideoProvider : MainAPI() {
         try {
             val url = "$mainUrl/mobile/pv/search.php?s=${URLEncoder.encode(query, "UTF-8")}&t=${System.currentTimeMillis()}"
             val rawResp = app.get(url, headers = mHeaders, cookies = cookies, referer = "$mainUrl/home")
-            Log.e("Netmirror", "search raw response: ${rawResp.text.take(500)}")
             val data = fromJson<MobileSearchData>(rawResp.text)
-            return data.searchResult.orEmpty().map { item ->
+            val results = data.searchResult.orEmpty().map { item ->
                 newAnimeSearchResponse(item.t, NewTvId(item.id).toJson()) {
                     posterUrl = pvPoster(item.id)
                     posterHeaders = mapOf("Referer" to "$mainUrl/home")
                 }
             }
+            Log.e("PrimeVideo", "search '$query' -> ${results.size}")
+            return results
         } catch (e: Exception) {
             Log.e("Netmirror", "search failed: ${e.message}")
             return emptyList()
@@ -104,8 +105,8 @@ class PrimevideoProvider : MainAPI() {
             cookies = cookies,
             referer = "$mainUrl/home"
         ).text
-        Log.d("Netmirror", "RAW mobile post response: $rawResponse")
         val data = fromJson<MobilePostData>(rawResponse)
+        Log.d("PrimeVideo", "load id=$id titulo=${data.title ?: id}")
 
         val title = data.title ?: id
         val cast = data.cast?.split(",")?.map { it.trim() }?.map { ActorData(Actor(it)) } ?: emptyList()
@@ -185,7 +186,6 @@ class PrimevideoProvider : MainAPI() {
                 cookies = cookies,
                 referer = "$mainUrl/home"
             ).text
-            Log.d("Netmirror", "RAW episodes page=$pg: $rawEp")
             val data = fromJson<MobileEpisodesData>(rawEp)
 
             data.episodes.orEmpty().mapTo(episodes) {
@@ -261,6 +261,37 @@ class PrimevideoProvider : MainAPI() {
         subtitleCallback: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit
     ): Boolean {
         val id = parseJson<NewTvLoadData>(data).id
+        var emitted = 0
+        fun done(source: String): Boolean {
+            Log.e("PrimeVideo", "loadLinks FIN id=$id emitidos=$emitted fuente=$source")
+            return emitted > 0
+        }
+
+        try {
+            val apiBase = resolveApiUrl()
+            val userToken = getNewTvUserToken(apiBase, ott)
+            Log.d("PrimeVideo", "loadLinks API apiBase=$apiBase token=${userToken.take(12)}")
+            if (userToken.isNotBlank()) {
+                val pResp = app.get(
+                    "$apiBase/newtv/player.php?id=$id",
+                    headers = buildNewTvHeaders(ott, mapOf("Usertoken" to userToken)),
+                    timeout = 15L
+                )
+                val player = tryParseJson<NewTvPlayerResponse>(pResp.text)
+                val linkUrl = player?.video_link?.takeIf { it.isNotBlank() }
+                if (linkUrl != null) {
+                    Log.e("PrimeVideo", "API player OK host=${try { java.net.URL(linkUrl).host } catch (_: Exception) { linkUrl.take(60) }}")
+                    callback(newExtractorLink(name, name, linkUrl, type = ExtractorLinkType.M3U8) {
+                        referer = player.referer?.takeIf { it.isNotBlank() } ?: "$apiBase/"
+                    })
+                    emitted++
+                    return done("API")
+                }
+                Log.w("PrimeVideo", "API player sin video_link: ${pResp.text.take(160)}")
+            }
+        } catch (e: Exception) {
+            Log.w("PrimeVideo", "API player fallo: ${e::class.simpleName}: ${e.message}")
+        }
 
         if (id != lastLoadedId) {
             NetflixMirrorStorage.clearCookie()
@@ -268,14 +299,12 @@ class PrimevideoProvider : MainAPI() {
         }
         val cookie = try { bypass(mainUrl) } catch (_: Exception) { "" }
         lastBypassCookie = cookie
-        Log.d("Netmirror", "loadLinks id=$id cookie=$cookie")
+        Log.d("PrimeVideo", "loadLinks WEB id=$id")
 
-        for (domain in listOf("https://net52.cc", "https://net22.cc")) {
+        for (domain in listOf("https://net89.cc", "https://net11.cc", "https://net27.cc")) {
             try {
                 val resp = app.get("$domain/mobile/pv/playlist.php?id=$id", headers = mobileHeaders(ott, cookie))
-                val text = resp.text
-                Log.d("Netmirror", "playlist $domain raw=${text.take(200)}")
-                val items = tryParseJsonList<PlaylistItem>(text)
+                val items = tryParseJsonList<PlaylistItem>(resp.text)
                 val src = items?.firstOrNull()?.sources?.firstOrNull()?.file
                 if (!src.isNullOrBlank()) {
                     val fixedSrc = src
@@ -288,7 +317,7 @@ class PrimevideoProvider : MainAPI() {
                         .replace("?hp=yes", "?")
 
                     val m3u8 = (if (fixedSrc.startsWith("http")) fixedSrc else "$domain$fixedSrc") + "&_t=${System.currentTimeMillis()}"
-                    Log.e("Netmirror", "URL M3U8 Base Enviada: $m3u8")
+                    Log.d("PrimeVideo", "M3U8 WEB host=${try { java.net.URL(m3u8).host } catch (_: Exception) { domain }}")
 
                     items.firstOrNull()?.tracks.orEmpty().forEach { t ->
                         if (t.kind == "captions" && !t.file.isNullOrBlank()) {
@@ -302,12 +331,13 @@ class PrimevideoProvider : MainAPI() {
                     callback(newExtractorLink(name, name, m3u8, type = ExtractorLinkType.M3U8) {
                         referer = "$domain/"
                     })
-                    return true
+                    emitted++
+                    return done("WEB")
                 }
             } catch (e: Exception) {
-                Log.e("Netmirror", "$domain exception en loadLinks: ${e.message}")
+                Log.w("PrimeVideo", "$domain fallo: ${e::class.simpleName}: ${e.message}")
             }
         }
-        return false
+        return done("NINGUNO")
     }
 }
