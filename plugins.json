@@ -527,10 +527,10 @@
         "name": "MundodonghuaProvider"
     },
     {
-        "fileHash": "sha256-09c0711d54ff620813a3e26ba4966d0b893d551090e5f783a73d8fda5145ffc3",
+        "fileHash": "sha256-35d082bd7d835a570645f2982a72bac3326e23fca51e9caae9ec3be7244ab09b",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 121522,
+        "fileSize": 127308,
         "status": 1,
         "authors": [
             "Ranita"
@@ -541,7 +541,7 @@
             "AsianDrama",
             "Anime"
         ],
-        "version": 43,
+        "version": 14,
         "internalName": "NetflixmirrorProvider",
         "description": "Netflix and PrimeVideo Content in Multiple Languages",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/NetflixmirrorProvider.cs3",
