@@ -180,29 +180,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=doramasflix.co&sz=%size%",
-        "fileHash": "sha256-3a0526376f3485af62bc3a293bfec6045404c3cc4b8b3ba46df91f071adee5e1",
+        "fileHash": "sha256-132b272844f1bbc400720502869db575d07b3fc01e4ffd956503c7b197ec404d",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 43256,
-        "status": 1,
-        "language": "mx",
-        "authors": [
-            "Ranita"
-        ],
-        "tvTypes": [
-            "AsianDrama"
-        ],
-        "version": 5,
-        "internalName": "DoramasflixProvider",
-        "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/DoramasflixProvider.cs3",
-        "name": "DoramasflixProvider"
-    },
-    {
-        "iconUrl": "https://www.google.com/s2/favicons?domain=doramasia.com&sz=%size%",
-        "fileHash": "sha256-334ad6b2ae8170c81c802e9e9fd9e753146ff9d1058cf6ca2423aa4a69160668",
-        "apiVersion": 1,
-        "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 88524,
+        "fileSize": 96239,
         "status": 1,
         "language": "es",
         "authors": [
@@ -212,10 +193,10 @@
             "AsianDrama",
             "Movie"
         ],
-        "version": 1,
-        "internalName": "DoramasiaProvider",
-        "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/DoramasiaProvider.cs3",
-        "name": "DoramasiaProvider"
+        "version": 5,
+        "internalName": "DoramasflixProvider",
+        "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/DoramasflixProvider.cs3",
+        "name": "DoramasflixProvider"
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=doramasyt.com&sz=%size%",
@@ -549,10 +530,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=veranime.ninja&sz=%size%",
-        "fileHash": "sha256-657532a34d487847555860139690fff58944f2aa3912b6f7e6e6f187d05ad9dc",
+        "fileHash": "sha256-870cd8cce4398dcce5948e37cf714942ac7509ed4960921206f547bea94f038e",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 77393,
+        "fileSize": 100429,
         "status": 1,
         "language": "es",
         "authors": [
@@ -561,7 +542,7 @@
         "tvTypes": [
             "Anime"
         ],
-        "version": 1,
+        "version": 2,
         "internalName": "NinjaProvider",
         "description": "AnimeNINJA - veranime.ninja (DooPlay)",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/NinjaProvider.cs3",
