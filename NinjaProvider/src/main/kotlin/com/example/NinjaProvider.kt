@@ -43,7 +43,7 @@ class NinjaProvider : MainAPI() {
         const val SW_DUMP_JS = "(function(){try{NativeBridge.onHtml(document.documentElement.outerHTML);}catch(e){NativeBridge.onHtml('ERR:'+e);}})()"
     }
 
-    override var mainUrl = "https://veranime.ninja"
+    override var mainUrl = "https://www.veranime.ninja"
     override var name = "AnimeNINJA"
     override var lang = "mx"
     override val hasMainPage = true
@@ -78,6 +78,11 @@ class NinjaProvider : MainAPI() {
     )
 
     override fun getVideoInterceptor(extractorLink: ExtractorLink): Interceptor? {
+
+        if (extractorLink.name.contains("VidHide", ignoreCase = true)) {
+            Log.d(TAG, "VidHide -> sin interceptor (Cronet): ${extractorLink.url.take(90)}")
+            return null
+        }
         return object : Interceptor {
             override fun intercept(chain: Interceptor.Chain): Response {
                 val request = chain.request()
@@ -142,7 +147,33 @@ class NinjaProvider : MainAPI() {
             Log.d(TAG, "[$logTag] HTTP ${code ?: "?"} len=${body.length}")
             return resp.document
         }
-        Log.d(TAG, "[$logTag] HTTP ${code ?: "?"} challenge/error (len=${body?.length ?: 0}), probando WebView")
+        Log.d(TAG, "[$logTag] HTTP ${code ?: "?"} challenge/error (len=${body?.length ?: 0}), probando bypass CF")
+
+        val ctx = pluginContext?.applicationContext
+        if (ctx != null) {
+            val cookies = try {
+                CfBypass.solve(url, ctx)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.w(TAG, "[$logTag] CfBypass error: ${e.message}")
+                null
+            }
+            if (!cookies.isNullOrBlank()) {
+                val reqHeaders = if (referer.isNullOrBlank()) browserHeaders else browserHeaders + ("Referer" to referer)
+                val retry = try {
+                    app.get(url, headers = reqHeaders + ("Cookie" to cookies), timeout = timeout)
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    Log.w(TAG, "[$logTag] reintento con cf_clearance falló: ${e.message}")
+                    null
+                }
+                if (retry != null && retry.code < 400 && retry.text != null && !isCfChallenge(retry.text)) {
+                    Log.d(TAG, "[$logTag] cf_clearance OK len=${retry.text.length}")
+                    return retry.document
+                }
+                Log.w(TAG, "[$logTag] cf_clearance no sirvió (HTTP ${retry?.code})")
+            }
+        }
         val rendered = renderViaWebView(
             url, mainUrl,
             waitMs = 30000L,
@@ -324,12 +355,16 @@ class NinjaProvider : MainAPI() {
 
     private suspend fun dooPlayerAjax(pageUrl: String, post: String, nume: String, type: String): String? {
         return try {
+
+            val origin = runCatching {
+                java.net.URL(pageUrl).let { "${it.protocol}://${it.host}" }
+            }.getOrDefault(mainUrl)
             val body = app.post(
-                "$mainUrl/wp-admin/admin-ajax.php",
+                "$origin/wp-admin/admin-ajax.php",
                 headers = mapOf(
                     "Referer" to pageUrl,
                     "X-Requested-With" to "XMLHttpRequest",
-                    "Origin" to mainUrl,
+                    "Origin" to origin,
                 ),
                 data = mapOf(
                     "action" to "doo_player_ajax",
@@ -613,6 +648,25 @@ class NinjaProvider : MainAPI() {
                     }
                     val fixed = fixMirrorHost(decoded)
                     Log.d(TAG, "loadLinks msp-data decodificado: $fixed ($langName)")
+                    if (fixed.contains("vibuxer", ignoreCase = true) || fixed.contains("ghbrisk", ignoreCase = true) ||
+                        fixed.contains("filelions", ignoreCase = true) || fixed.contains("vidhigh-play", ignoreCase = true) ||
+                        fixed.contains("morencius", ignoreCase = true)) {
+
+                        val vhLinks = mutableListOf<ExtractorLink>()
+                        NinjaVidHide().getUrl(fixed, embedUrl, subtitleCallback) { link ->
+                            if (link.url.isNotBlank()) vhLinks.add(link)
+                        }
+                        for (link in vhLinks) {
+                            callback(newExtractorLink(name, "$label [VidHide]", link.url, link.type) {
+                                this.quality = link.quality
+                                this.referer = link.referer
+                                this.headers = link.headers
+                            })
+                            found = true
+                        }
+                        if (vhLinks.isNotEmpty()) continue
+                        Log.w(TAG, "loadLinks VidHide sin enlaces: $fixed")
+                    }
                     if (fixed.contains("filemoon", ignoreCase = true) || fixed.contains("byse", ignoreCase = true)) {
                         if (emitByse(fixed, embedUrl, subtitleCallback, callback, label)) {
                             found = true

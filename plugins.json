@@ -144,8 +144,8 @@
   },
   {
     "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/DoramasflixProvider.cs3",
-    "status": 0,
-    "version": 4,
+    "status": 1,
+    "version": 5,
     "apiVersion": 1,
     "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
     "name": "DoramasFlix",
@@ -159,7 +159,7 @@
     ],
     "iconUrl": "https://doramasflix.co/favicon.ico",
     "language": "mx",
-    "fileSize": 42000
+    "fileSize": 94000
   },
   {
     "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/MundodonghuaProvider.cs3",
@@ -908,7 +908,7 @@
   {
     "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/NinjaProvider.cs3",
     "status": 1,
-    "version": 1,
+    "version": 2,
     "apiVersion": 1,
     "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
     "name": "AnimeNINJA",
@@ -923,7 +923,7 @@
     ],
     "iconUrl": "https://veranime.ninja/wp-content/uploads/2026/03/cropped-cropped-485dd3a5-d9ff-4223-a66c-26688335c706-scaled-1-1-32x32.png",
     "language": "mx",
-    "fileSize": 76000
+    "fileSize": 99000
   },
   {
     "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/ClowniptvProvider.cs3",
@@ -943,25 +943,5 @@
     "iconUrl": "https://i.pinimg.com/736x/05/77/13/057713e1cdd9f3c53049d79f27067a97.jpg",
     "language": "en",
     "fileSize": 19000
-  },
-  {
-    "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/DoramasiaProvider.cs3",
-    "status": 1,
-    "version": 1,
-    "apiVersion": 1,
-    "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-    "name": "Doramasia",
-    "internalName": "DoramasiaProvider",
-    "authors": [
-      "Ranita"
-    ],
-    "description": "https://doramasia.com/",
-    "tvTypes": [
-      "AsianDrama",
-      "Movie"
-    ],
-    "iconUrl": "https://assets.seriesapi.co/brands/doramasia/favicon/favicon-1784588349404-32.png",
-    "language": "mx",
-    "fileSize": 87000
   }
 ]
