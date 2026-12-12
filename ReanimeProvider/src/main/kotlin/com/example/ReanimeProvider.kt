@@ -655,7 +655,13 @@ class ReanimeProvider : MainAPI() {
                 val ext = subUrl.substringAfterLast(".", "").substringBefore("?").uppercase()
                     .takeIf { it in listOf("ASS", "SSA", "SRT", "VTT") }
                 val subName = if (ext != null) "$lang ($ext)" else lang
-                subtitleCallback(newSubtitleFile(subName, subUrl))
+
+                subtitleCallback(newSubtitleFile(subName, subUrl) {
+                    this.headers = mapOf(
+                        "Referer" to FLIX_REFERER,
+                        "User-Agent" to (browserHeaders["User-Agent"] ?: "")
+                    )
+                })
             }
             subsEmitted = true
             Log.d("Reanime", "loadLinks $label: ${resolved.subtitles.size} subs emitidos")
