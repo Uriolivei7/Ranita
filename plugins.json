@@ -22,29 +22,6 @@
     "fileSize": 143000
   },
   {
-    "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/PlushdProvider.cs3",
-    "status": 0,
-    "version": 13,
-    "apiVersion": 1,
-    "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-    "name": "PlusHD",
-    "internalName": "PlushdProvider",
-    "authors": [
-      "Ranita"
-    ],
-    "description": "https://tioplus.app/",
-    "tvTypes": [
-      "TvSeries",
-      "Anime",
-      "Cartoon",
-      "Movie",
-      "AsianDrama"
-    ],
-    "iconUrl": "https://tioplus.app/images/faviconhd.png",
-    "language": "mx",
-    "fileSize": 61000
-  },
-  {
     "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/LatanimeProvider.cs3",
     "status": 1,
     "version": 4,
@@ -943,5 +920,29 @@
     "iconUrl": "https://i.pinimg.com/736x/05/77/13/057713e1cdd9f3c53049d79f27067a97.jpg",
     "language": "en",
     "fileSize": 19000
+  },
+  {
+    "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/NetNaijaProvider.cs3",
+    "status": 1,
+    "version": 1,
+    "apiVersion": 1,
+    "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
+    "name": "NetNaija",
+    "internalName": "NetNaijaProvider",
+    "authors": [
+      "Ranita"
+    ],
+    "description": "https://netnaija.film/",
+    "tvTypes": [
+      "Movie",
+      "TvSeries",
+      "Cartoon",
+      "Anime",
+      "AnimeMovie",
+      "OVA"
+    ],
+    "iconUrl": "https://netnaija.film/favicon.ico",
+    "language": "en",
+    "fileSize": 90000
   }
 ]
