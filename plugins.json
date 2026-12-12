@@ -1,10 +1,10 @@
 [
     {
         "iconUrl": "https://raw.githubusercontent.com/phisher98/TVVVV/refs/heads/main/Icons/animeav1.png",
-        "fileHash": "sha256-e280f0f2c157af0e3f31e16463011be0504457482ab6ba8ed17b083d1fc8f04d",
+        "fileHash": "sha256-666aa9afd111dfdde545974f65210516afead83f27aa2f2db2b21c3c25e1a955",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 27478,
+        "fileSize": 27493,
         "status": 1,
         "language": "mx",
         "authors": [
@@ -22,10 +22,10 @@
         "name": "Animeav1Provider"
     },
     {
-        "fileHash": "sha256-46da5432919a7ad6b355c6d96b17a50a5a80b6452f92cc1fbdd3c5f0b08b4dee",
+        "fileHash": "sha256-c2bd4cd44df13c03f71ec314f4b0f35705990d2801b72db49e90f23c51dd87b1",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 35659,
+        "fileSize": 35655,
         "status": 1,
         "language": "en",
         "authors": [
@@ -62,10 +62,10 @@
         "name": "AnimeparadiseProvider"
     },
     {
-        "fileHash": "sha256-a1d6194fe1c71c1f22457814c14270967470d183cde5f2d8a4ca11128aef977e",
+        "fileHash": "sha256-7cd1d47dca5ad244c63ce5d0c1df4197c5332a441ecb39b34f090b72383277c7",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 32452,
+        "fileSize": 32508,
         "status": 1,
         "language": "en",
         "authors": [
@@ -82,10 +82,10 @@
     },
     {
         "iconUrl": "https://asialiveaction.com/favicon.ico",
-        "fileHash": "sha256-8c58a7537a2b72b367ca9f959392c1f73eac043cf225270371507d81943eec19",
+        "fileHash": "sha256-fabeef4bcd2da1f84f781c3481c75c4c940fd678f19c51e9c7fc2b8d3b074266",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 31731,
+        "fileSize": 31734,
         "status": 1,
         "language": "mx",
         "authors": [
@@ -140,10 +140,10 @@
     },
     {
         "iconUrl": "https://danimados.cc/favicon.ico",
-        "fileHash": "sha256-f05e53a2340bbdfa3a72bac103460418ceb28321a4f73e3cda2173b15cec90f4",
+        "fileHash": "sha256-a462940330942586c7a85e055e54a717fbd6e1b0758dfa4eda1786a91addfab6",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 126374,
+        "fileSize": 126526,
         "status": 1,
         "language": "mx",
         "authors": [
@@ -160,10 +160,10 @@
     },
     {
         "iconUrl": "https://images.icon-icons.com/935/PNG/512/television-outline_icon-icons.com_73141.png",
-        "fileHash": "sha256-aec1b20ef66e0f9268de0cd2391beeb3f977159456b37d5b4446dc8b1c48d55b",
+        "fileHash": "sha256-397c68b408b5301e227abdd7eba8f03da444f294b0d563c7a35c10984cb55fac",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 46300,
+        "fileSize": 46392,
         "status": 1,
         "language": "mx",
         "authors": [
@@ -180,10 +180,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=doramasflix.co&sz=%size%",
-        "fileHash": "sha256-132b272844f1bbc400720502869db575d07b3fc01e4ffd956503c7b197ec404d",
+        "fileHash": "sha256-87e0572f3d34a6463c031778414767bfe2300248bc4bab136a02cab1d861e44e",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 96239,
+        "fileSize": 96256,
         "status": 1,
         "language": "es",
         "authors": [
@@ -200,10 +200,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=doramasyt.com&sz=%size%",
-        "fileHash": "sha256-d56759449252695b1a29c2309febf29dd3757d936837d73228c7908e020824a8",
+        "fileHash": "sha256-1e0d51c1490e20619d2e9f96e44763d35a9795a793ea174a3d84cbb88d290347",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 53279,
+        "fileSize": 53349,
         "status": 1,
         "language": "mx",
         "authors": [
@@ -218,10 +218,10 @@
         "name": "DoramasytProvider"
     },
     {
-        "fileHash": "sha256-6a348a621911c5c5023e96d0bf91748207d46c951788245b68eae90a9b8b5ae5",
+        "fileHash": "sha256-66db08a7a566672789ee480551f3a040e1b566bf2659eeb2b7ce711136cd3b69",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 46634,
+        "fileSize": 46699,
         "status": 1,
         "language": "es",
         "authors": [
@@ -281,7 +281,7 @@
         "name": "GloboViewProvider"
     },
     {
-        "fileHash": "sha256-716e82439b053796f91e900af8834e9ce9abbe63d4e4ad7ab6e2ea870ac0f790",
+        "fileHash": "sha256-a3fe224d5abdc62afd6f7750e1de28bfd58286b8908660f378996bfff59130c9",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
         "fileSize": 64621,
@@ -325,10 +325,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=jkanime.net&sz=%size%",
-        "fileHash": "sha256-1d2368975d1c35d4476cb8b577d4322b40a26498a249931a60474f741b002a38",
+        "fileHash": "sha256-a1f34ac6503830f2bffeb37232ecac7f99b43ac58193a5b474ff561cda07d2f3",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 38903,
+        "fileSize": 38912,
         "status": 1,
         "language": "mx",
         "authors": [
@@ -344,10 +344,10 @@
         "name": "JkanimeProvider"
     },
     {
-        "fileHash": "sha256-54dba8f9041baf65224d93b30c435c4fdcf65e8369e358675abf14bd74e0543f",
+        "fileHash": "sha256-c3424d00230731feda3c081144ac718680df1557e12ad3b6874cbbf3ebcfa843",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 35067,
+        "fileSize": 35074,
         "status": 1,
         "language": "es",
         "authors": [
@@ -366,10 +366,10 @@
         "name": "KatanimeProvider"
     },
     {
-        "fileHash": "sha256-7f396e0f75d57950c6ebea5bd85643f691650ca8522461f40263dfd10a515e4e",
+        "fileHash": "sha256-a5fb70e7368d65a464a1dada160fe1d26a80c2c51909d65f0d92997e940d3333",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 32258,
+        "fileSize": 32271,
         "status": 1,
         "language": "es",
         "authors": [
@@ -387,10 +387,10 @@
     },
     {
         "iconUrl": "https://cinehdplus.org/wp-content/uploads/2021/11/favicon.png",
-        "fileHash": "sha256-1a4bc3426946f0855b8d064bc711c07a37bac0cd044ed829ddc2b9b2a6f08661",
+        "fileHash": "sha256-1b9cb2df05932380a26474252ddff4d482262ff3f111447745d1f21d433bd8dc",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 51625,
+        "fileSize": 51613,
         "status": 1,
         "language": "mx",
         "authors": [
@@ -406,10 +406,10 @@
         "name": "LamovieProvider"
     },
     {
-        "fileHash": "sha256-de14fbdcf6362728a7d143d26f1188becf60024f8f6b9826d5a8a7ad87597c94",
+        "fileHash": "sha256-88f30dcedd5b3c0ae071b47d0fa08baffb9aae2ddc245529c25659f456bf79bc",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 16929,
+        "fileSize": 16957,
         "status": 1,
         "language": "es",
         "authors": [
@@ -425,10 +425,10 @@
         "name": "LatanimeProvider"
     },
     {
-        "fileHash": "sha256-a56d463fcabfdfad3f42521ba5b4f668417d5332fcf5e74d5234dbd1c78b5a13",
+        "fileHash": "sha256-25681a00d0e3bda10c86c83b8408db0596c6a9248ee5e9d741d10779487ffe5a",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 132563,
+        "fileSize": 132744,
         "status": 1,
         "language": "es",
         "authors": [
@@ -448,10 +448,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=monoschinos2.com&sz=%size%",
-        "fileHash": "sha256-7dd18355d73edd3b3365d1cf170d0f932f13132ca81207d6938a6b92a25268b3",
+        "fileHash": "sha256-341dbda0673f8bb0efe9c15dcbcbeb47cf6b42541a05a7ea85fb8651de169cda",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 80144,
+        "fileSize": 80297,
         "status": 0,
         "language": "mx",
         "authors": [
@@ -467,10 +467,10 @@
         "name": "MonoschinosProvider"
     },
     {
-        "fileHash": "sha256-561a869e90e5496233a33a8b42d45615cbb6a545230e8f85c9cb01b9b1114efc",
+        "fileHash": "sha256-04ba544386f3fc21bb5bd946656700f483b63c87fe4f95ed9120031d6057ea2f",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 70947,
+        "fileSize": 70981,
         "status": 1,
         "language": "es",
         "authors": [
@@ -508,10 +508,10 @@
         "name": "MundodonghuaProvider"
     },
     {
-        "fileHash": "sha256-35d082bd7d835a570645f2982a72bac3326e23fca51e9caae9ec3be7244ab09b",
+        "fileHash": "sha256-fe98213a2d6e4e279768229b73335bacd99110b7642b06171fba8ee6d158ec75",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 127308,
+        "fileSize": 127319,
         "status": 1,
         "authors": [
             "Ranita"
@@ -529,11 +529,34 @@
         "name": "NetflixmirrorProvider"
     },
     {
-        "iconUrl": "https://www.google.com/s2/favicons?domain=veranime.ninja&sz=%size%",
-        "fileHash": "sha256-870cd8cce4398dcce5948e37cf714942ac7509ed4960921206f547bea94f038e",
+        "fileHash": "sha256-f6ac53a78034f71bd93ef1047b64801ebc0eaf12ef022e9f673843e378ec94ba",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 100429,
+        "fileSize": 92170,
+        "status": 1,
+        "language": "en",
+        "authors": [
+            "Ranita"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime",
+            "AnimeMovie",
+            "OVA"
+        ],
+        "version": 6,
+        "internalName": "NetNaijaProvider",
+        "description": "NetNaija - Pel\u00edculas, series, anime y bollywood en HD con m\u00faltiples idiomas",
+        "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/NetNaijaProvider.cs3",
+        "name": "NetNaijaProvider"
+    },
+    {
+        "iconUrl": "https://www.google.com/s2/favicons?domain=veranime.ninja&sz=%size%",
+        "fileHash": "sha256-040ea324748f2480bcf3fd8246209f4ec26fcca18dc2c3b346e13e51d1a3bf3d",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
+        "fileSize": 100513,
         "status": 1,
         "language": "es",
         "authors": [
@@ -550,10 +573,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=ok.ru&sz=%size%",
-        "fileHash": "sha256-88d9cd17ff52fa517a68c548f643dffb2af4469fd2e5cf6bd5c77312d3cfafb6",
+        "fileHash": "sha256-f06fc4570146a8ad8c475fe236635768969feadc594c1b4c62ef1de67bc69073",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 45192,
+        "fileSize": 45207,
         "status": 1,
         "language": "es",
         "authors": [
@@ -571,11 +594,11 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=onetouchtv.xyz/&sz=%size%",
-        "jarFileSize": 169537,
-        "fileHash": "sha256-470cfe7765d033fea784b3a2875554cafb2b6e70f7ac2bf9003121980d88a5ce",
+        "jarFileSize": 169591,
+        "fileHash": "sha256-9852e2ed0f385ec21b08729ad9f0cf2c81c43892bf52bbd4e4a9ef8e2da3bcf2",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 37537,
+        "fileSize": 37558,
         "status": 1,
         "language": "en",
         "authors": [
@@ -591,13 +614,13 @@
         "description": "Asian Dramas",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/OnetouchtvProvider.cs3",
         "name": "OnetouchtvProvider",
-        "jarHash": "sha256-ddf71e3db547b6d48a51618ed3e707e003e58e2ab571b6d7815667ca022dbd73"
+        "jarHash": "sha256-6a7ef52634f4a81fbc6128f7d198fcfa31ab787a6feb4e667e8d208f7d4aa8a5"
     },
     {
-        "fileHash": "sha256-c2fe6aa7d590c1335ea90795aae5be26df6b1ef529478f94a25528ab0119232e",
+        "fileHash": "sha256-e27254685d0d0a1638d7e8c3865407d855ad4ca2963fe17ae914fbed25ffe33c",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 62027,
+        "fileSize": 62076,
         "status": 1,
         "language": "es",
         "authors": [
@@ -638,10 +661,10 @@
     },
     {
         "iconUrl": "https://www.poseidonhd2.co/favicon.ico",
-        "fileHash": "sha256-33f4dc291b69140f5e6cc36dfac37482d3b6efbca0193047a24e26a2f436e1d9",
+        "fileHash": "sha256-58621260409c9ea454234224135b2bfe62017a6c891ab25c2f91783f82aca6e7",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 75270,
+        "fileSize": 75301,
         "status": 1,
         "language": "es",
         "authors": [
@@ -658,10 +681,10 @@
         "name": "PoseidonHDProvider"
     },
     {
-        "fileHash": "sha256-036b8cd378bf81cee9437cee498ab0588b880520d2c0e4d498dafe9607b39040",
+        "fileHash": "sha256-2e3250ac72f07e977a1220912703055f1687e26e1c2f9cd742c682f1ee1ff8f2",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 39123,
+        "fileSize": 39158,
         "status": 1,
         "language": "mx",
         "authors": [
@@ -699,10 +722,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=seriesdonghua.com&sz=%size%",
-        "fileHash": "sha256-4709c664ac0e89228a447231b27b0a27459cf46a3d08f752db53dd8246baa88f",
+        "fileHash": "sha256-fccb4a55a1013869bc7a7f949d6e6ebd8c7ca0c5885810435e57b8137e1b4990",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 53064,
+        "fileSize": 53079,
         "status": 1,
         "language": "es",
         "authors": [
@@ -717,10 +740,10 @@
         "name": "SeriesdonghuaProvider"
     },
     {
-        "fileHash": "sha256-8c4e7dd0ad81d503c584461c5f7a85d9caba7caf477ff483930119bda4b990fb",
+        "fileHash": "sha256-982d410342f9b0a250517692066d6c9ca3fb0536f09c1d5a88236ba4da70e6d4",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 135849,
+        "fileSize": 136028,
         "status": 1,
         "language": "es",
         "authors": [
@@ -758,10 +781,10 @@
         "name": "SeriesmetroProvider"
     },
     {
-        "fileHash": "sha256-bc0d217dff0b3bbbcc7e7bdae7e69a5ee458826db455542c4a785c22d2be4e75",
+        "fileHash": "sha256-32e14f126f4d2d0c1e33b03766aaace9bed98dda1afde65cd118d98ca69a0c7b",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 145991,
+        "fileSize": 146145,
         "status": 1,
         "language": "es",
         "authors": [
@@ -781,10 +804,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=strymix.com&sz=128",
-        "fileHash": "sha256-30766eb5518f0153ea441ffd487a8d159c3bd4abad5ddea844d96d61112defd2",
+        "fileHash": "sha256-031b71c0917a6425e5cf71abb513c9ea695043559dc5c6614efcce1f6ee61225",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 18019,
+        "fileSize": 18018,
         "status": 1,
         "language": "es",
         "authors": [
@@ -799,10 +822,10 @@
         "name": "StrymixtvProvider"
     },
     {
-        "fileHash": "sha256-f4665ff1f6f3673cd4603620d7897e11e13981eb4f28ca98154d2f04065d87ff",
+        "fileHash": "sha256-e34764e6b8fad39e8e769bb1a79a41f0ed26f2c5fe6832e22cf1889967f5e005",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 125929,
+        "fileSize": 126052,
         "status": 1,
         "language": "es",
         "authors": [
@@ -819,10 +842,10 @@
     },
     {
         "iconUrl": "https://teleonline.org/wp-content/uploads/2025/12/teleonline-logo-base.png",
-        "fileHash": "sha256-c67c605400a48d84807d52d7bb485f4c6f1ad33a011898ed5a8fd44de1ed84fb",
+        "fileHash": "sha256-84038d11a4f14219a9f68483b89d8c17bfb90d62f4a773d85f4f904c8b9cf40a",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 62845,
+        "fileSize": 62915,
         "status": 1,
         "language": "mx",
         "authors": [
@@ -897,10 +920,10 @@
     },
     {
         "iconUrl": "https://www.cablevisionhd.com/imge/cablevisionhd.png",
-        "fileHash": "sha256-98a9a2e26e502213de07eab56b3a964d3f99a1b782df2ee949753bc72bb3279a",
+        "fileHash": "sha256-86e7974c52d812d07e560d8df76e1d9531a38806379a15dc73ce82943bfec558",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 47157,
+        "fileSize": 47186,
         "status": 1,
         "language": "mx",
         "authors": [
@@ -936,10 +959,10 @@
     },
     {
         "iconUrl": "https://raw.githubusercontent.com/phisher98/TVVVV/refs/heads/main/Icons/animeav1.png",
-        "fileHash": "sha256-eddff86faa5fd04a26a225e7df95304d2285422139a8a66bc5de35e0b2481274",
+        "fileHash": "sha256-3d3343e1f3307531277cc08022def5cda1d52e7078227dfc4442b5b42e9aeead",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 92789,
+        "fileSize": 92809,
         "status": 1,
         "language": "en",
         "authors": [
@@ -958,10 +981,10 @@
     },
     {
         "iconUrl": "https://verani.me/favicon.ico",
-        "fileHash": "sha256-ece9c8a6d3db5c30610dcabf517a78690be6e7b6db4a1ad0f4ffa997a7816377",
+        "fileHash": "sha256-a2743c2ad8ff4687547c86f156bd019efa3628e7d5fc382ea8c2282ba6f46d44",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 55012,
+        "fileSize": 55063,
         "status": 1,
         "language": "es",
         "authors": [
