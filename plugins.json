@@ -617,6 +617,26 @@
         "jarHash": "sha256-ddf71e3db547b6d48a51618ed3e707e003e58e2ab571b6d7815667ca022dbd73"
     },
     {
+        "iconUrl": "https://www.google.com/s2/favicons?domain=pelismaster.com&sz=%size%",
+        "fileHash": "sha256-98459db705c5c309dca426263bd58ea94bd78929b3e9cd68265d3b1ff2cced58",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
+        "fileSize": 38162,
+        "status": 1,
+        "language": "mx",
+        "authors": [
+            "Ranita"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "version": 1,
+        "internalName": "PelismasterProvider",
+        "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/PelismasterProvider.cs3",
+        "name": "PelismasterProvider"
+    },
+    {
         "fileHash": "sha256-b444c2f55842078d7f3a6ddd7cc7cffd8cb6d2c70475a2831e450506c0d06be4",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
