@@ -7,6 +7,7 @@ import com.lagradost.cloudstream3.utils.ExtractorLinkType
 import com.lagradost.cloudstream3.utils.Qualities
 import com.lagradost.cloudstream3.utils.newExtractorLink
 import kotlinx.coroutines.CancellationException
+import org.json.JSONArray
 import org.json.JSONObject
 import org.jsoup.nodes.Document
 import java.net.URI
@@ -32,7 +33,7 @@ class PelismasterProvider : MainAPI() {
     override val hasMainPage = true
     override val hasChromecastSupport = true
     override val hasDownloadSupport = false
-    override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries, TvType.Cartoon)
+    override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries, TvType.Cartoon, TvType.AsianDrama)
 
     override val mainPage = mainPageOf(
         "$mainUrl/series" to "Series",
@@ -62,6 +63,52 @@ class PelismasterProvider : MainAPI() {
         }
         if (t.startsWith("Ver ")) t = t.substring(4).trim()
         return t.trim()
+    }
+    
+    private val PROMO_RE = Regex(
+        """(?i)^\s*(?:ver|puedes ver|disfruta|mira)\s+.*?\bonline\s+gratis\b.*?\.\s*"""
+    )
+    
+    private fun findLdDescription(node: Any?): String? {
+        when (node) {
+            is JSONObject -> {
+                val type = node.optString("@type", "")
+                val d = node.optString("description", "").trim()
+                if (d.isNotBlank() &&
+                    (type.contains("TVSeries", true) || type.contains("Movie", true) || type.contains("Anime", true))
+                ) return d
+                for (k in node.keys()) {
+                    val found = findLdDescription(node.opt(k)) ?: continue
+                    return found
+                }
+            }
+            is JSONArray -> {
+                for (i in 0 until node.length()) {
+                    val found = findLdDescription(node.opt(i)) ?: continue
+                    return found
+                }
+            }
+        }
+        return null
+    }
+
+    private fun jsonLdDescription(doc: Document): String? {
+        for (el in doc.select("script[type=application/ld+json]")) {
+            val raw = el.data().trim()
+            if (raw.isBlank()) continue
+            try {
+                val node: Any? = if (raw.startsWith("[")) JSONArray(raw) else JSONObject(raw)
+                val found = findLdDescription(node)
+                if (!found.isNullOrBlank()) return found
+            } catch (_: Exception) {
+            }
+        }
+        return null
+    }
+
+    private fun cleanPlot(raw: String?): String? {
+        val s = raw?.trim()?.takeIf { it.isNotBlank() } ?: return null
+        return PROMO_RE.replace(s, "").trim().takeIf { it.isNotBlank() }
     }
 
     private fun parseCards(doc: Document): List<SearchResponse> =
@@ -127,7 +174,7 @@ class PelismasterProvider : MainAPI() {
                     ?: doc.selectFirst("h1")?.text()
             )
             val poster = doc.selectFirst("meta[property=og:image]")?.attr("content")
-            val plot = doc.selectFirst("meta[property=og:description]")?.attr("content")
+            val plot = cleanPlot(jsonLdDescription(doc) ?: doc.selectFirst("meta[property=og:description]")?.attr("content"))
             val year = doc.selectFirst("p.meta a[href*='/year/']")?.text()?.trim()?.toIntOrNull()
 
             if (u.contains("/episode/")) {

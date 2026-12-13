@@ -960,10 +960,11 @@
     "tvTypes": [
       "Movie",
       "TvSeries",
-      "Cartoon"
+      "Cartoon",
+      "AsianDrama"
     ],
     "iconUrl": "https://pelismaster.com/content/uploads/2026/10/869742a7c4689a33-32.png",
     "language": "mx",
-    "fileSize": 37000
+    "fileSize": 38000
   }
 ]
