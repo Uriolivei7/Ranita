@@ -944,5 +944,26 @@
     "iconUrl": "https://netnaija.film/favicon.ico",
     "language": "en",
     "fileSize": 90000
+  },
+  {
+    "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/PelismasterProvider.cs3",
+    "status": 1,
+    "version": 1,
+    "apiVersion": 1,
+    "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
+    "name": "PelisMaster",
+    "internalName": "PelismasterProvider",
+    "authors": [
+      "Ranita"
+    ],
+    "description": "https://pelismaster.com/",
+    "tvTypes": [
+      "Movie",
+      "TvSeries",
+      "Cartoon"
+    ],
+    "iconUrl": "https://pelismaster.com/content/uploads/2026/10/869742a7c4689a33-32.png",
+    "language": "mx",
+    "fileSize": 37000
   }
 ]
