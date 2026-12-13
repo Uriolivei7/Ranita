@@ -618,10 +618,10 @@
     },
     {
         "iconUrl": "https://www.google.com/s2/favicons?domain=pelismaster.com&sz=%size%",
-        "fileHash": "sha256-98459db705c5c309dca426263bd58ea94bd78929b3e9cd68265d3b1ff2cced58",
+        "fileHash": "sha256-63c79172499a23ea2671fdea21e743232e94519bbb93a22c5a632376bc60039e",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 38162,
+        "fileSize": 38954,
         "status": 1,
         "language": "mx",
         "authors": [
