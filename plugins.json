@@ -366,6 +366,28 @@
         "name": "KatanimeProvider"
     },
     {
+        "iconUrl": "https://kimeraweb.com/icon.svg",
+        "fileHash": "sha256-f7a7445b8f272797bf9a4e9abbcae999cdf083ffd819b078451ba798c76a851f",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
+        "fileSize": 74802,
+        "status": 1,
+        "language": "es",
+        "authors": [
+            "Ranita"
+        ],
+        "tvTypes": [
+            "Anime",
+            "TvSeries",
+            "Movie"
+        ],
+        "version": 1,
+        "internalName": "KimerawebProvider",
+        "description": "Kimera \u00e2\u20ac\u201d cat\u00c3\u00a1logo de series, animes, dramas y pel\u00c3\u00adculas",
+        "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/KimerawebProvider.cs3",
+        "name": "KimerawebProvider"
+    },
+    {
         "fileHash": "sha256-7f396e0f75d57950c6ebea5bd85643f691650ca8522461f40263dfd10a515e4e",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
