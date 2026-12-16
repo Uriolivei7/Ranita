@@ -966,5 +966,27 @@
     "iconUrl": "https://pelismaster.com/content/uploads/2026/10/869742a7c4689a33-32.png",
     "language": "mx",
     "fileSize": 38000
+  },
+  {
+    "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/KimerawebProvider.cs3",
+    "status": 1,
+    "version": 1,
+    "apiVersion": 1,
+    "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
+    "name": "Kimera",
+    "internalName": "KimerawebProvider",
+    "authors": [
+      "Ranita"
+    ],
+    "description": "https://kimeraweb.com/",
+    "tvTypes": [
+      "Movie",
+      "TvSeries",
+      "Cartoon",
+      "AsianDrama"
+    ],
+    "iconUrl": "https://kimeraweb.com/apple-touch-icon.png",
+    "language": "mx",
+    "fileSize": 73000
   }
 ]
