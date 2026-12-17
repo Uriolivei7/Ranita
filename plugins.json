@@ -22,6 +22,27 @@
         "name": "Animeav1Provider"
     },
     {
+        "iconUrl": "https://anime-latino.com/wp-content/uploads/2026/11/anime-latino-icono-192x192.png",
+        "fileHash": "sha256-4375a5c49ba0625cfdd252750a0ff6520299ed0f232f04a4ed4ad835983f35c8",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
+        "fileSize": 45616,
+        "status": 1,
+        "language": "mx",
+        "authors": [
+            "Ranita"
+        ],
+        "tvTypes": [
+            "Anime",
+            "AnimeMovie",
+            "TvSeries"
+        ],
+        "version": 1,
+        "internalName": "AnimeLatinoComProvider",
+        "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/AnimeLatinoComProvider.cs3",
+        "name": "AnimeLatinoComProvider"
+    },
+    {
         "fileHash": "sha256-46da5432919a7ad6b355c6d96b17a50a5a80b6452f92cc1fbdd3c5f0b08b4dee",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
