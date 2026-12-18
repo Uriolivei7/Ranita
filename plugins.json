@@ -43,7 +43,7 @@
   {
     "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/AnizoneProvider.cs3",
     "status": 1,
-    "version": 13,
+    "version": 14,
     "apiVersion": 1,
     "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
     "name": "AniZone",
@@ -57,7 +57,7 @@
     ],
     "iconUrl": "https://anizone.to/favicon-32x32.png",
     "language": "en",
-    "fileSize": 32000
+    "fileSize": 39000
   },
   {
     "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/LacartoonsProvider.cs3",

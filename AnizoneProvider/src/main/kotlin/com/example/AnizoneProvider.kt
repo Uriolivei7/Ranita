@@ -22,6 +22,7 @@ import com.lagradost.cloudstream3.utils.ExtractorLinkType
 import com.lagradost.cloudstream3.utils.newExtractorLink
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlinx.coroutines.CancellationException
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -53,11 +54,11 @@ class AnizoneProvider : MainAPI() {
         "wireSnapshot" to "",
         "token" to ""
     )
-    private suspend fun initializeLiveWire(): Boolean {
-        if (!wireData["wireSnapshot"].isNullOrBlank()) return true
+    private suspend fun initializeLiveWire(force: Boolean = false): Boolean {
+        if (!force && !wireData["wireSnapshot"].isNullOrBlank()) return true
 
         try {
-            val initReq = app.get("$mainUrl/anime")
+            val initReq = app.get("$mainUrl/anime?sort=title-asc", timeout = 45L)
 
             val doc = initReq.document
 
@@ -73,7 +74,6 @@ class AnizoneProvider : MainAPI() {
             wireData["token"] = csrfToken
             wireData["wireSnapshot"] = snapshot
 
-            sortAnimeLatest()
             return true
 
         } catch (e: Exception) {
@@ -179,15 +179,59 @@ class AnizoneProvider : MainAPI() {
             )
         )
 
-        val req = app.post(
-            url = "$mainUrl/livewire/update",
-            json = payload,
-            headers = mapOf(
-                "X-CSRF-TOKEN" to wireCreds["token"]!!
-            ),
-            cookies = biscuit,
-            referer = "$mainUrl/anime"
-        )
+        val req = try {
+            app.post(
+                url = "$mainUrl/livewire/update",
+                json = payload,
+                headers = mapOf(
+                    "Accept" to "*/*",
+                    "Content-Type" to "application/json",
+                    "X-Livewire" to "",
+                    "Origin" to mainUrl,
+                    "X-CSRF-TOKEN" to (wireCreds["token"] ?: "")
+                ),
+                cookies = biscuit,
+                referer = "$mainUrl/anime",
+                timeout = 45L
+            )
+        } catch (e: Exception) {
+            Log.w("AniZone", "liveWireBuilder POST fallo: ${e.javaClass.simpleName}: ${e.message}")
+            throw e
+        }
+
+        if (req.code == 419) {
+            Log.w("AniZone", "liveWireBuilder 419, renovando token/snapshot")
+            wireData["token"] = ""
+            wireData["wireSnapshot"] = ""
+            if (initializeLiveWire(force = true)) {
+                val retryPayload = mapOf(
+                    "_token" to wireData["token"], "components" to listOf(
+                        mapOf(
+                            "snapshot" to wireData["wireSnapshot"], "updates" to updates,
+                            "calls" to calls
+                        )
+                    )
+                )
+                val retry = app.post(
+                    url = "$mainUrl/livewire/update", json = retryPayload,
+                    headers = mapOf(
+                        "Accept" to "*/*", "Content-Type" to "application/json",
+                        "X-Livewire" to "", "Origin" to mainUrl,
+                        "X-CSRF-TOKEN" to (wireData["token"] ?: "")
+                    ),
+                    cookies = this@AnizoneProvider.cookies, referer = "$mainUrl/anime", timeout = 45L
+                )
+                if (retry.code == 200 && retry.text.isNotBlank()) {
+                    val j = JSONObject(retry.text)
+                    if (remember) {
+                        wireData["wireSnapshot"] = getSnapshot(j)
+                        this@AnizoneProvider.cookies.putAll(retry.cookies)
+                    }
+                    return j
+                }
+            }
+            throw Exception("Livewire 419 tras renovar (HTTP ${req.code})")
+        }
 
         val bodyString = req.text
 
@@ -216,47 +260,83 @@ class AnizoneProvider : MainAPI() {
     ): HomePageResponse {
 
         val initialized = initializeLiveWire()
-        if (!initialized) {
-            Log.w("AniZone", "Inicialización LiveWire fallida. Retornando lista de inicio vacía.")
-            return newHomePageResponse(
-                HomePageList(request.name, emptyList(), isHorizontalImages = false),
-                hasNext = false
-            )
-        }
-        try {
-            var responseJson = liveWireBuilder(
-                mapOf("type" to request.data), mutableListOf(), this.cookies, this.wireData, true
-            )
-            var doc = getHtmlFromWire(responseJson)
-            var items = parseItemsJson(findItemsXData(doc) ?: "")
-
-            for (i in 1 until page) {
-                val xData = findItemsXData(doc)
-                val nextCursor = extractNextCursor(xData)
-                if (nextCursor.isBlank() || !extractHasMore(xData)) break
-
-                responseJson = liveWireBuilder(
-                    mutableMapOf(), mutableListOf(
-                        mapOf("path" to "", "method" to "loadPage", "params" to listOf(nextCursor))
-                    ), this.cookies, this.wireData, true
+        var liveItems: List<JSONObject> = emptyList()
+        var liveHasNext = false
+        if (initialized) {
+            try {
+                var responseJson = liveWireBuilder(
+                    mapOf("type" to request.data), mutableListOf(), this.cookies, this.wireData, true
                 )
-                val dispatchParams = getItemsLoadedParams(responseJson) ?: break
-                val newItems = dispatchParams.optJSONArray("items")
-                items = if (newItems != null) {
-                    (0 until newItems.length()).map { newItems.getJSONObject(it) }
-                } else break
-            }
+                var doc = getHtmlFromWire(responseJson)
+                liveItems = parseItemsJson(findItemsXData(doc) ?: "")
 
-            return newHomePageResponse(
-                HomePageList(request.name, items.mapNotNull { toResult(it) }, isHorizontalImages = false),
-                hasNext = extractHasMore(findItemsXData(doc))
-            )
+                for (i in 1 until page) {
+                    val xData = findItemsXData(doc)
+                    val nextCursor = extractNextCursor(xData)
+                    if (nextCursor.isBlank() || !extractHasMore(xData)) break
+
+                    responseJson = liveWireBuilder(
+                        mutableMapOf(), mutableListOf(
+                            mapOf("path" to "", "method" to "loadPage", "params" to listOf(nextCursor))
+                        ), this.cookies, this.wireData, true
+                    )
+                    val dispatchParams = getItemsLoadedParams(responseJson) ?: break
+                    val newItems = dispatchParams.optJSONArray("items")
+                    liveItems = if (newItems != null) {
+                        (0 until newItems.length()).map { newItems.getJSONObject(it) }
+                    } else break
+                }
+                liveHasNext = extractHasMore(findItemsXData(doc))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("AniZone", "Fallo al procesar LiveWire en getMainPage: ${e.message}")
+            }
+        }
+
+        val items = if (liveItems.isNotEmpty()) liveItems
+                    else {
+                        val plain = fetchPlainItems("$mainUrl/anime", "home fallback")
+
+                        val byType = when (request.data) {
+                            "2" -> plain.filter { it.optString("type") == "TV Series" }
+                            "4" -> plain.filter { it.optString("type") == "Movie" }
+                            "6" -> plain.filter {
+                                val t = it.optString("type")
+                                t != "TV Series" && t != "Movie"
+                            }
+                            else -> plain
+                        }
+                        if (byType.isNotEmpty()) byType else plain
+                    }
+        Log.d("AniZone", "getMainPage ${request.name} -> ${items.size} items (live=${liveItems.isNotEmpty()})")
+        return newHomePageResponse(
+            HomePageList(request.name, items.mapNotNull { toResult(it) }, isHorizontalImages = false),
+            if (liveItems.isNotEmpty()) liveHasNext else false
+        )
+    }
+
+    private fun foldAz(s: String): String =
+        java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}+"), "")
+
+    private suspend fun fetchPlainItems(url: String, label: String): List<JSONObject> {
+        return try {
+            val resp = app.get(url, timeout = 45L)
+            if (resp.code !in 200..299) {
+                Log.w("AniZone", "$label HTTP ${resp.code} len=${resp.text.length}")
+                return emptyList()
+            }
+            val xd = findItemsXData(resp.document) ?: run {
+                Log.w("AniZone", "$label sin x-data de items")
+                return emptyList()
+            }
+            parseItemsJson(xd)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            Log.e("AniZone", "Fallo al procesar LiveWire en getMainPage: ${e.message}")
-            return newHomePageResponse(
-                HomePageList(request.name, emptyList(), isHorizontalImages = false),
-                hasNext = false
-            )
+            Log.w("AniZone", "$label fallo: ${e.javaClass.simpleName}: ${e.message}")
+            emptyList()
         }
     }
 
@@ -377,7 +457,7 @@ class AnizoneProvider : MainAPI() {
             val slug = detailUrl.trimEnd('/').substringAfterLast("/")
             val q = queryTitle.substringBefore(" — ").trim().trim('"').trim()
             if (q.isBlank()) return null
-            val doc = app.get("$mainUrl/anime?search=${java.net.URLEncoder.encode(q, "UTF-8")}").document
+            val doc = app.get("$mainUrl/anime?search=${java.net.URLEncoder.encode(q, "UTF-8")}", timeout = 45L).document
             val items = findItemsXData(doc)?.let { parseItemsJson(it) } ?: return null
             val target = detailUrl.trimEnd('/')
                 .removePrefix("https://").removePrefix("http://")
@@ -405,15 +485,43 @@ class AnizoneProvider : MainAPI() {
 
     override suspend fun search(query: String): List<SearchResponse> {
         Log.d("AniZone", "search: query='$query'")
-        val doc = app.get("$mainUrl/anime?search=$query").document
-        val items = findItemsXData(doc)?.let { parseItemsJson(it) } ?: emptyList()
+        val enc = java.net.URLEncoder.encode(query.trim(), "UTF-8")
+        var items: List<JSONObject> = emptyList()
+        for (attempt in 1..1) {
+            try {
+                val resp = app.get("$mainUrl/anime?search=$enc", timeout = 12L)
+                val parsed = findItemsXData(resp.document)?.let { parseItemsJson(it) } ?: emptyList()
+                Log.d("AniZone", "search: intento $attempt HTTP=${resp.code} len=${resp.text.length} items=${parsed.size}")
+                if (parsed.isNotEmpty()) {
+                    items = parsed
+                    break
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("AniZone", "search intento $attempt fallo: ${e.javaClass.simpleName}: ${e.message}")
+            }
+            if (attempt < 2) kotlinx.coroutines.delay(1500L)
+        }
+        if (items.isEmpty()) {
+            val catalog = fetchPlainItems("$mainUrl/anime", "search fallback")
+            val tokens = query.trim().split(Regex("\\s+")).map { foldAz(it) }.filter { it.length >= 2 }
+            items = catalog.filter { item ->
+                val text = foldAz(
+                    listOfNotNull(pickTitle(item), item.optJSONObject("title_list")?.toString())
+                        .joinToString(" ")
+                )
+                tokens.all { tok -> text.contains(tok) }
+            }
+            Log.d("AniZone", "search: fallback catalogo -> ${items.size}")
+        }
         Log.d("AniZone", "search: found ${items.size} items via URL x-data")
         return items.mapNotNull { toResult(it) }
     }
 
     override suspend fun load(url: String): LoadResponse {
         Log.d("AniZone", "load: url='$url'")
-        val req = app.get(url)
+        val req = app.get(url, timeout = 45L)
         val doc = req.document
         val cookie = req.cookies.toMutableMap()
         Log.d("AniZone", "load: HTTP ${req.code}, doc title='${doc.title()}'")
@@ -511,7 +619,7 @@ class AnizoneProvider : MainAPI() {
         val episodes = if (allEpiItems.isNotEmpty()) {
             allEpiItems.map { item ->
                 val slug = item.optString("slug", "")
-                val url = item.optString("url", "")
+                val url = item.optString("url", "").replace("http://", "https://")
                 val titleList = item.optJSONObject("title_list")
                 val epTitle = titleList?.optString("1")?.takeIf { it.isNotBlank() }
                     ?: item.optString("title", "").ifBlank { null }
@@ -570,46 +678,74 @@ class AnizoneProvider : MainAPI() {
         callback: (ExtractorLink) -> Unit
     ): Boolean {
         val parts = data.split("|||")
-        val episodeUrl = parts[0]
 
-        Log.d("AniZoneSub", "-> Iniciando loadLinks para: $episodeUrl")
+        val episodeUrl = parts[0].trim().replace(
+            Regex("^http://", RegexOption.IGNORE_CASE), "https://"
+        )
 
-        val webReq = app.get(episodeUrl)
+        Log.d("AniZoneSub", "-> loadLinks START data=$data episode=$episodeUrl")
+
+        val webReq = try {
+            app.get(episodeUrl, timeout = 45L)
+        } catch (e: Exception) {
+            Log.e("AniZoneSub", "loadLinks GET fallo: ${e.javaClass.simpleName}: ${e.message}")
+            return false
+        }
+        val html = webReq.text
         val web = webReq.document
         val cookie = webReq.cookies
+        val isChallenge = html.contains("Just a moment", true) ||
+            html.contains("challenge-platform", true) || html.contains("cf-chl", true)
+        Log.d("AniZoneSub", "loadLinks HTTP=${webReq.code} len=${html.length} challenge=$isChallenge cookies=${cookie.size}")
+
         val sourceName = web.selectFirst("div:containsOwn(Source:)")?.nextElementSibling()?.text() ?: "Web"
-        val playerData = web.select("[x-data]").firstOrNull { it.attr("x-data").contains("vidstackPlayer") }
-            ?.attr("x-data") ?: return false
+        val xdCandidates = web.select("[x-data]").map { it.attr("x-data") }
+        val playerData = xdCandidates.firstOrNull { it.contains("vidstackPlayer") }
+            ?: xdCandidates.firstOrNull { it.contains("JSON.parse(") }
+        if (playerData.isNullOrBlank()) {
+            Log.w("AniZoneSub", "loadLinks SIN player: xdata=${xdCandidates.size} " +
+                "muestras=${xdCandidates.take(3).map { it.take(80) }}")
+            return false
+        }
         val rawJson = Regex("vidstackPlayer\\(JSON\\.parse\\('(.*?)'\\)\\)", setOf(RegexOption.DOT_MATCHES_ALL))
-            .find(playerData)?.groupValues?.getOrNull(1) ?: return false
-        val masterUrl = try {
-            JSONObject(unescapeJsString(rawJson)).optString("src")
+            .find(playerData)?.groupValues?.getOrNull(1)
+            ?: Regex("JSON\\.parse\\('(.*?)'\\)", setOf(RegexOption.DOT_MATCHES_ALL))
+                .find(playerData)?.groupValues?.getOrNull(1)
+        if (rawJson.isNullOrBlank()) {
+            Log.w("AniZoneSub", "loadLinks regex JSON no matcheo (playerData len=${playerData.length}): ${playerData.take(120)}")
+            return false
+        }
+        val parsed = try {
+            JSONObject(unescapeJsString(rawJson))
         } catch (e: Exception) {
-            Log.e("AniZoneSub", "Error parseando vidstackPlayer JSON: ${e.message}")
-            ""
+            Log.e("AniZoneSub", "loadLinks JSON parse fallo: ${e.javaClass.simpleName}: ${e.message}")
+            null
+        } ?: return false
+        val masterUrl = parsed.optString("src").trim()
+        Log.d("AniZoneSub", "loadLinks Source=$sourceName master=${masterUrl.take(90)}")
+        if (masterUrl.isBlank()) {
+            Log.w("AniZoneSub", "loadLinks master vacío (keys=${parsed.keys().asSequence().take(8).toList()})")
+            return false
         }
 
-        Log.d("AniZoneSub", "-> Source: $sourceName, M3U8: $masterUrl")
-
-        if (masterUrl.isBlank()) return false
-
+        var subsCount = 0
         try {
-            val subs = JSONObject(unescapeJsString(rawJson)).optJSONArray("subtitles")
+            val subs = parsed.optJSONArray("subtitles")
             if (subs != null) {
                 for (i in 0 until subs.length()) {
                     val s = subs.getJSONObject(i)
                     val file = s.optString("file").ifBlank { continue }
-                    Log.d("AniZoneSub", "-> [AniZone] Subtítulo encontrado: ${s.optString("title")}")
                     subtitleCallback.invoke(
                         newSubtitleFile(
                             s.optString("title").ifBlank { s.optString("language") },
                             file
                         )
                     )
+                    subsCount++
                 }
             }
         } catch (e: Exception) {
-            Log.e("AniZoneSub", "Error parseando subtítulos: ${e.message}")
+            Log.w("AniZoneSub", "loadLinks subs error: ${e.javaClass.simpleName}: ${e.message}")
         }
 
         val baseHeaders = mapOf(
@@ -631,6 +767,7 @@ class AnizoneProvider : MainAPI() {
                 this.headers = baseHeaders
             }
         )
+        Log.d("AniZoneSub", "loadLinks FIN emitidos=1 subs=$subsCount")
         return true
     }
 }
