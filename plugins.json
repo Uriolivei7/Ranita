@@ -83,10 +83,10 @@
         "name": "AnimeparadiseProvider"
     },
     {
-        "fileHash": "sha256-a1d6194fe1c71c1f22457814c14270967470d183cde5f2d8a4ca11128aef977e",
+        "fileHash": "sha256-e0daa373e7c1efab2e3aabd2380ebeffd2ce87192ef961ee64eeb00a6b1d275a",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 32452,
+        "fileSize": 40561,
         "status": 1,
         "language": "en",
         "authors": [
@@ -95,7 +95,7 @@
         "tvTypes": [
             "Anime"
         ],
-        "version": 2,
+        "version": 14,
         "internalName": "AnizoneProvider",
         "description": "Anizone.to Anime subtitulado y con multiples doblajes",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/AnizoneProvider.cs3",
