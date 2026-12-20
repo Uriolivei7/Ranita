@@ -83,10 +83,10 @@
         "name": "AnimeparadiseProvider"
     },
     {
-        "fileHash": "sha256-e0daa373e7c1efab2e3aabd2380ebeffd2ce87192ef961ee64eeb00a6b1d275a",
+        "fileHash": "sha256-5d7472d07d5846ddadc63ec55b4b83985595965b98b06dfaeff2075f6c596fbf",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 40561,
+        "fileSize": 40560,
         "status": 1,
         "language": "en",
         "authors": [
@@ -95,7 +95,7 @@
         "tvTypes": [
             "Anime"
         ],
-        "version": 14,
+        "version": 4,
         "internalName": "AnizoneProvider",
         "description": "Anizone.to Anime subtitulado y con multiples doblajes",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/AnizoneProvider.cs3",
@@ -365,10 +365,10 @@
         "name": "JkanimeProvider"
     },
     {
-        "fileHash": "sha256-54dba8f9041baf65224d93b30c435c4fdcf65e8369e358675abf14bd74e0543f",
+        "fileHash": "sha256-5e56ad805b525163faa5ca49b83918a12aa405114a83478a8224e25a8df07f03",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 35067,
+        "fileSize": 55240,
         "status": 1,
         "language": "es",
         "authors": [
@@ -380,7 +380,7 @@
             "Cartoon",
             "Anime"
         ],
-        "version": 2,
+        "version": 3,
         "internalName": "KatanimeProvider",
         "description": "Contenido en Latino",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/KatanimeProvider.cs3",
@@ -722,10 +722,10 @@
         "name": "PoseidonHDProvider"
     },
     {
-        "fileHash": "sha256-95660efcadbb20e61af91d24810597e565a38866e80975c06af1572abd9eeb04",
+        "fileHash": "sha256-bd06b2ed7d35fd7e4175f71ac25406742d71c14144cdde2f78ef92b0a46605e5",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 39407,
+        "fileSize": 40453,
         "status": 1,
         "language": "mx",
         "authors": [
@@ -735,7 +735,7 @@
             "Anime",
             "AnimeMovie"
         ],
-        "version": 4,
+        "version": 5,
         "internalName": "ReanimeProvider",
         "description": "Re:ANIME - Animes con audio dual JA/EN y subt\u00edtulos externos",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/ReanimeProvider.cs3",
