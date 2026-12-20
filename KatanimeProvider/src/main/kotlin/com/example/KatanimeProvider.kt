@@ -313,6 +313,31 @@ class KatanimeProvider : MainAPI() {
                                     }
                                     else -> decryptedUrl
                                 }
+
+                                if (decryptedUrl.contains("byse", true) ||
+                                    decryptedUrl.contains("filemoon", true)
+                                ) {
+                                    val sources = ByseHttpExtractor().extract(
+                                        decryptedUrl, episodeUrl, mainUrl
+                                    )
+                                    for (s in sources) {
+                                        for (sub in s.subtitles) subtitleCallback(sub)
+                                        callback(
+                                            newExtractorLink(
+                                                source = this@KatanimeProvider.name,
+                                                name = "$serverName - Byse",
+                                                url = s.url,
+                                                type = if (s.url.contains(".m3u8")) ExtractorLinkType.M3U8
+                                                       else ExtractorLinkType.VIDEO
+                                            ) {
+                                                this.referer = mainUrl
+                                                this.quality = Qualities.Unknown.value
+                                            }
+                                        )
+                                    }
+                                    Log.d(TAG, "BYSE ($serverName): sources=${sources.size}")
+                                    if (sources.isNotEmpty()) return@amap
+                                }
                                 loadExtractor(finalUrl, mainUrl, subtitleCallback, callback)
                             }
                         }

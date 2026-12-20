@@ -336,14 +336,24 @@ class ReanimeProvider : MainAPI() {
             val arr = json.optJSONArray("results") ?: return emptyList()
             for (i in 0 until arr.length()) {
                 val o = arr.getJSONObject(i)
-                val slug = o.optString("anime_id") ?: continue
-                val title = o.optJSONObject("title")?.optString("english")
-                    ?.takeIf { it.isNotBlank() } ?: continue
+                val slug = o.optString("anime_id").takeIf { it.isNotBlank() } ?: continue
+                val titles = o.optJSONObject("title")
+
+                val title = listOf("english", "romaji", "native")
+                    .mapNotNull { titles?.optString(it)?.trim()?.takeIf { s -> s.isNotBlank() } }
+                    .firstOrNull() ?: continue
+                val fmt = o.optString("format").trim()
+                val year = o.optInt("season_year", 0).takeIf { it > 0 }
+                val score = o.optInt("average_score", 0).takeIf { it > 0 }
+                Log.d("Reanime", "search: $title [$fmt]")
                 results.add(newAnimeSearchResponse(title, "$mainUrl/anime/$slug", TvType.Anime) {
                     this.posterUrl = o.optJSONObject("cover_image")?.optString("large")
+                    this.year = year
+                    if (score != null) this.score = Score.from10(score / 10.0)
                 })
             }
             if (results.isEmpty()) Log.w("Reanime", "search '$query': sin resultados")
+            else Log.d("Reanime", "search '$query' -> ${results.size}: ${results.joinToString { it.name }}")
             results
         } catch (e: Exception) {
             Log.e("Reanime", "search '$query' fallo: ${e.message}")
