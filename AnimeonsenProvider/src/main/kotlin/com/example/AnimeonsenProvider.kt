@@ -1,9 +1,11 @@
 package com.example
 
+import android.content.Context
 import android.util.Log
 import androidx.coordinatorlayout.R.id.async
 import androidx.core.R.id.async
 import com.lagradost.cloudstream3.*
+import kotlinx.coroutines.CancellationException
 import com.lagradost.cloudstream3.utils.*
 import com.lagradost.cloudstream3.utils.AppUtils.toJson
 import kotlinx.coroutines.coroutineScope
@@ -16,6 +18,10 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
 class AnimeonsenProvider : MainAPI() {
+    companion object {
+        var pluginContext: Context? = null
+    }
+
     override var mainUrl = "https://animeonsen.xyz"
     override var name = "AnimeOnsen"
     override val hasMainPage = true
@@ -23,6 +29,87 @@ class AnimeonsenProvider : MainAPI() {
     override val supportedTypes = setOf(TvType.Anime, TvType.AnimeMovie)
 
     private val apiUrl = "https://api.animeonsen.xyz/v4"
+
+    private fun jsonFromRendered(html: String?): String? {
+        if (html.isNullOrBlank()) return null
+        val m = Regex("""<pre[^>]*>([\s\S]*?)</pre>""", RegexOption.IGNORE_CASE).find(html)
+        return (m?.groupValues?.get(1) ?: html)
+            .replace("&quot;", "\"").replace("&amp;", "&")
+            .replace("&lt;", "<").replace("&gt;", ">").replace("&#39;", "'")
+            .replace("\\\"", "\"").replace("\\/", "/")
+            .trim().takeIf { it.startsWith("{") || it.startsWith("[") }
+    }
+
+    private fun sanitizeJson(s: String): String = s.replace("\\\\\"", "\\\"")
+
+    private suspend fun apiText(url: String, headers: Map<String, String>, timeoutSec: Long = 12L): String? {
+        CfBypass.cachedJson(url)?.let { cached ->
+            Log.d(TAG, "Logs: apiText caché WebView $url (${cached.length} chars)")
+            return sanitizeJson(cached)
+        }
+        fun isBlocked(code: Int, body: String): Boolean =
+            code != 200 || body.contains("Just a moment", true) ||
+                body.contains("challenge-platform", true) || body.trimStart().startsWith("<")
+
+        var code = 0
+        var body = ""
+        try {
+            val resp = app.get(url, headers = headers, timeout = timeoutSec)
+            code = resp.code
+            body = resp.text
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Logs: API GET fallo ${e.javaClass.simpleName}: ${e.message} url=$url")
+        }
+
+        if (isBlocked(code, body)) {
+            val ctx = pluginContext
+            val authHeaders = getAuthToken()?.let { mapOf("Authorization" to "Bearer $it") } ?: emptyMap()
+            val validate: suspend (String) -> Boolean = { c ->
+                try {
+                    val r = app.get(url, headers = headers + ("Cookie" to c), timeout = timeoutSec)
+                    r.code == 200 && r.text.trimStart().startsWith("{")
+                } catch (e: Exception) {
+                    false
+                }
+            }
+            val clearance = if (ctx != null && !CfBypass.wasChallengeUnresolved())
+                CfBypass.solve(url, ctx, extraHeaders = authHeaders, validate = validate) else null
+            if (!clearance.isNullOrBlank()) {
+                Log.d(TAG, "Logs: reintentando API con cf_clearance (${clearance.length} chars)")
+                try {
+                    val retry = app.get(url, headers = headers + ("Cookie" to clearance), timeout = timeoutSec)
+                    code = retry.code
+                    body = retry.text
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "Logs: reintento con clearance fallo: ${e.message}")
+                }
+            }
+            if (isBlocked(code, body)) {
+                val rendered = jsonFromRendered(CfBypass.takeRenderedHtml())
+                    ?: CfBypass.takeRenderedText()?.trim()?.takeIf { it.startsWith("{") || it.startsWith("[") }
+                val json = if (ctx != null)
+                    (CfBypass.fetchJson(url, ctx, headers + authHeaders) ?: rendered)
+                           else rendered
+                if (!json.isNullOrBlank()) {
+                    Log.d(TAG, "Logs: usando JSON del WebView para $url (${json.length} chars)")
+                    if (json.length > 2000) {
+                        Log.d(TAG, "Logs: JSON[2000..2300]=" + json.substring(2000, minOf(2300, json.length)).replace("\n", " "))
+                    }
+                    body = json
+                    code = 200
+                }
+            }
+        }
+        if (isBlocked(code, body)) {
+            Log.w(TAG, "Logs: API bloqueada HTTP=$code challenge=${body.contains("challenge-platform", true)} url=$url")
+            return null
+        }
+        return sanitizeJson(body)
+    }
     private var accessToken: String? = null
     private val userAgent = "Aniyomi/App (mobile)"
     private val TAG = "AnimeOnsen"
@@ -95,13 +182,17 @@ class AnimeonsenProvider : MainAPI() {
             "Accept" to "application/json, text/plain, */*"
         )
 
-        try {
-            val response = app.get(
-                "$apiUrl/content/index?start=${(page - 1) * 30}&limit=30",
-                headers = requestHeaders,
-                timeout = 30
-            ).text
+        val mainEndpoint = "$apiUrl/content/index?start=${(page - 1) * 30}&limit=30"
+        val genreEndpoints = if (page == 1)
+            homeGenres.map { (_, slug) -> "$apiUrl/content/index/genre/$slug?start=0&limit=20" }
+        else emptyList()
+        pluginContext?.let { ctx ->
+            CfBypass.prefetchJson(listOf(mainEndpoint) + genreEndpoints, ctx, requestHeaders)
+        }
 
+        try {
+            val response = apiText(mainEndpoint, requestHeaders
+            ) ?: throw Exception("API bloqueada por Cloudflare")
             val latestRes = AppUtils.parseJson<AnimeListResponse>(response)
             val items = latestRes.content ?: latestRes.result
 
@@ -116,7 +207,9 @@ class AnimeonsenProvider : MainAPI() {
             homeGenres.amap { (name, slug) ->
                 try {
                     val genreUrl = "$apiUrl/content/index/genre/$slug?start=0&limit=20"
-                    val genreRes = app.get(genreUrl, headers = requestHeaders, timeout = 20).parsed<AnimeListResponse>()
+                    val genreBody = apiText(genreUrl, requestHeaders, 20L)
+                        ?: throw Exception("API bloqueada por Cloudflare")
+                    val genreRes = AppUtils.parseJson<AnimeListResponse>(genreBody)
                     val items = genreRes.result ?: genreRes.content
 
                     if (!items.isNullOrEmpty()) {
@@ -133,18 +226,26 @@ class AnimeonsenProvider : MainAPI() {
 
     private fun AnimeListItem.toSearchResponse(): SearchResponse {
         return newAnimeSearchResponse(this.getTitle(), this.content_id) {
-            this.posterUrl = "https://api.animeonsen.xyz/v4/image/210x300/${this@toSearchResponse.content_id}"
+            this.posterUrl = AnimeOnsenImageProxy.poster(this@toSearchResponse.content_id)
         }
     }
 
     override suspend fun search(query: String): List<SearchResponse> {
         val token = getAuthToken() ?: return emptyList()
         val encodedQuery = URLEncoder.encode(query.trim(), "UTF-8")
+        val searchUrl = "$apiUrl/search/$encodedQuery"
+        val searchHeaders = mapOf(
+            "Authorization" to "Bearer $token",
+            "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
+                    "(KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
+            "Origin" to "https://www.animeonsen.xyz",
+            "Referer" to "https://www.animeonsen.xyz/",
+            "Accept" to "application/json, text/plain, */*"
+        )
+        pluginContext?.let { CfBypass.prefetchJson(listOf(searchUrl), it, searchHeaders) }
         return try {
-            val response = app.get("$apiUrl/search/$encodedQuery", headers = mapOf(
-                "Authorization" to "Bearer $token"))
-            if (response.code == 404) return emptyList()
-            val res = AppUtils.parseJson<SearchResponseDto>(response.text)
+            val response = apiText(searchUrl, searchHeaders) ?: return emptyList()
+            val res = AppUtils.parseJson<SearchResponseDto>(response)
             res.result?.map { it.toSearchResponse() } ?: emptyList()
         } catch (e: Exception) {
             Log.e(TAG, "Logs Error Search: ${e.message}")
@@ -166,31 +267,39 @@ class AnimeonsenProvider : MainAPI() {
             "Referer" to "https://www.animeonsen.xyz/"
         )
 
+        val detailUrl = "$apiUrl/content/$contentId/extensive"
+        val subsUrl = "$apiUrl/subtitles/$contentId/languages"
+        val epsUrl = "$apiUrl/content/$contentId/episodes"
+        pluginContext?.let { ctx ->
+            CfBypass.prefetchJson(listOf(detailUrl, subsUrl, epsUrl), ctx, requestHeaders)
+        }
+
         val details = try {
-            val res = app.get("$apiUrl/content/$contentId/extensive", headers = requestHeaders, timeout = 30)
-            Log.d(TAG, "Logs: Detalles obtenidos. Code: ${res.code}")
-            AppUtils.parseJson<AnimeDetailsDto>(res.text)
+            val res = apiText(detailUrl, requestHeaders)
+                ?: throw Exception("API bloqueada por Cloudflare")
+            Log.d(TAG, "Logs: Detalles obtenidos")
+            AppUtils.parseJson<AnimeDetailsDto>(res)
         } catch (e: Exception) {
             Log.e(TAG, "Logs Error Crítico en detalles: ${e.message}")
             throw Exception("Error en detalles: ${e.message}")
         }
 
         val displayTitle = details.getTitle()
-        val posterImg = "https://api.animeonsen.xyz/v4/image/210x300/$contentId"
+        val posterImg = AnimeOnsenImageProxy.poster(contentId)
 
         var plotText = details.mal_data?.synopsis ?: ""
         try {
-            val subResp = app.get(
-                "$apiUrl/subtitles/$contentId/languages",
-                headers = mapOf(
+            val subResp = apiText(
+                subsUrl,
+                mapOf(
                     "Authorization" to "Bearer $token",
                     "Accept" to "application/json, text/plain, */*",
                     "Origin" to "https://www.animeonsen.xyz",
                     "Referer" to "https://www.animeonsen.xyz/",
                     "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
                 ),
-                timeout = 10
-            ).text
+                10L
+            ) ?: throw Exception("API bloqueada por Cloudflare")
             val subMap = AppUtils.parseJson<Map<String, String>>(subResp)
             val subList = subMap.values.joinToString(", ")
             if (subList.isNotBlank()) {
@@ -203,7 +312,8 @@ class AnimeonsenProvider : MainAPI() {
 
         val episodesList = try {
             Log.d(TAG, "Logs: Pidiendo episodios para $contentId")
-            val epResponse = app.get("$apiUrl/content/$contentId/episodes", headers = requestHeaders, timeout = 25).text
+            val epResponse = apiText(epsUrl, requestHeaders, 25L)
+                ?: throw Exception("API bloqueada por Cloudflare")
             val epMap = AppUtils.parseJson<Map<String, EpisodeDto>>(epResponse)
 
             epMap.map { (epKey, item) ->
@@ -229,13 +339,13 @@ class AnimeonsenProvider : MainAPI() {
 
             details.previous_season?.takeIf { it.isNotBlank() && it != "null" }?.let { prevId ->
                 seasons.add(newAnimeSearchResponse("⏪ Temporada Anterior", prevId, TvType.Anime) {
-                    this.posterUrl = "https://api.animeonsen.xyz/v4/image/210x300/$prevId"
+                    this.posterUrl = AnimeOnsenImageProxy.poster(prevId)
                 })
             }
 
             details.next_season?.takeIf { it.isNotBlank() && it != "null" }?.let { nextId ->
                 seasons.add(newAnimeSearchResponse("⏩ Siguiente Temporada", nextId, TvType.Anime) {
-                    this.posterUrl = "https://api.animeonsen.xyz/v4/image/210x300/$nextId"
+                    this.posterUrl = AnimeOnsenImageProxy.poster(nextId)
                 })
             }
             this.recommendations = seasons
@@ -282,14 +392,80 @@ class AnimeonsenProvider : MainAPI() {
                 .addHeader("Accept-Language", "en-US,en;q=0.9")
                 .build()
 
-            val rawText = client.newCall(request).execute().use { response ->
-                Log.d(TAG, "Logs: Code: ${response.code}, Encoding: ${response.header("content-encoding")}")
-                response.body?.string() ?: return false
+            fun fetch(req: Request): Pair<Int, String> = client.newCall(req).execute().use {
+                it.code to (it.body?.string().orEmpty())
             }
+            fun isBlocked(code: Int, body: String) = code != 200 ||
+                body.contains("challenge-platform", true) || body.trimStart().startsWith("<")
+
+            val videoEndpoint = "$apiUrl/content/$cleanPath"
+            pluginContext?.let { ctx ->
+                CfBypass.prefetchJson(listOf(videoEndpoint), ctx, mapOf(
+                    "Authorization" to "Bearer $token",
+                    "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
+                            "(KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
+                    "Origin" to "https://www.animeonsen.xyz",
+                    "Referer" to "https://www.animeonsen.xyz/",
+                    "Accept" to "application/json, text/plain, */*"
+                ))
+            }
+            val cachedVideo = CfBypass.cachedJson(videoEndpoint)
+            var (code, body) = if (!cachedVideo.isNullOrBlank()) {
+                Log.d(TAG, "Logs: loadLinks caché WebView (${cachedVideo.length} chars)")
+                200 to cachedVideo
+            } else {
+                fetch(request)
+            }
+            if (isBlocked(code, body)) {
+                val ctx = pluginContext
+                val validate: suspend (String) -> Boolean = { c ->
+                    try {
+                        val r = app.get("$apiUrl/content/$cleanPath", headers = mapOf(
+                            "Authorization" to "Bearer $token", "Cookie" to c,
+                            "Referer" to "https://www.animeonsen.xyz/"
+                        ), timeout = 15L)
+                        r.code == 200 && r.text.trimStart().startsWith("{")
+                    } catch (e: Exception) {
+                        false
+                    }
+                }
+                val clearance = if (ctx != null) CfBypass.solve(
+                    "$apiUrl/content/$cleanPath", ctx,
+                    extraHeaders = mapOf("Authorization" to "Bearer $token"), validate = validate
+                ) else null
+                if (!clearance.isNullOrBlank()) {
+                    Log.d(TAG, "Logs: loadLinks reintentando con cf_clearance")
+                    val retry = fetch(request.newBuilder().header("Cookie", clearance).build())
+                    code = retry.first
+                    body = retry.second
+                }
+                if (isBlocked(code, body)) {
+                    val rendered = jsonFromRendered(CfBypass.takeRenderedHtml())
+                        ?: CfBypass.takeRenderedText()?.trim()?.takeIf { it.startsWith("{") || it.startsWith("[") }
+                    val json = if (ctx != null) (CfBypass.fetchJson(
+                        "$apiUrl/content/$cleanPath", ctx,
+                        mapOf("Authorization" to "Bearer $token", "Referer" to "https://www.animeonsen.xyz/")
+                    ) ?: rendered) else rendered
+                    if (!json.isNullOrBlank()) {
+                        Log.d(TAG, "Logs: loadLinks usando JSON del WebView (${json.length} chars)")
+                        if (json.length > 2000) {
+                            Log.d(TAG, "Logs: loadLinks JSON[2000..2300]=" + json.substring(2000, minOf(2300, json.length)).replace("\n", " "))
+                        }
+                        body = json
+                        code = 200
+                    }
+                }
+            }
+            if (isBlocked(code, body)) {
+                Log.w(TAG, "Logs: loadLinks API bloqueada HTTP=$code challenge=${body.contains("challenge-platform", true)} url=$videoEndpoint")
+                return false
+            }
+            Log.d(TAG, "Logs: loadLinks API OK code=$code")
+            val rawText = body
 
             Log.d(TAG, "Logs: Primeros chars: ${rawText.take(50)}")
 
-            val res = AppUtils.parseJson<VideoDataDto>(rawText)
+            val res = AppUtils.parseJson<VideoDataDto>(sanitizeJson(rawText))
             val videoUrl = res.uri.stream
 
             if (videoUrl.isNotEmpty()) {
@@ -297,11 +473,8 @@ class AnimeonsenProvider : MainAPI() {
                     "Authorization" to "Bearer $token",
                     "Referer" to "https://www.animeonsen.xyz/",
                     "Origin" to "https://www.animeonsen.xyz",
-                    "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
-                            "(KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
-                    "Accept" to "*/*",
-                    "Accept-Language" to "en-US,en;q=0.9",
-                    "Connection" to "keep-alive"
+                    "User-Agent" to userAgent,
+                    "Accept" to "*/*"
                 )
 
                 res.uri.subtitles?.forEach { (langPrefix, subUrl) ->
@@ -313,7 +486,7 @@ class AnimeonsenProvider : MainAPI() {
                                 "Authorization" to "Bearer $token",
                                 "Origin" to "https://www.animeonsen.xyz",
                                 "Referer" to "https://www.animeonsen.xyz/",
-                                "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+                                "User-Agent" to userAgent
                             )
                         }
                     )
