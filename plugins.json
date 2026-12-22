@@ -1008,5 +1008,26 @@
     "iconUrl": "https://anime-latino.com/wp-content/uploads/2026/11/anime-latino-icono-192x192.png",
     "language": "mx",
     "fileSize": 73000
+  },
+  {
+    "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/BlogdepelisProvider.cs3",
+    "status": 1,
+    "version": 1,
+    "apiVersion": 1,
+    "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
+    "name": "BlogDePelis",
+    "internalName": "BlogdepelisProvider",
+    "authors": [
+      "Ranita"
+    ],
+    "description": "https://blogdepelis.net/",
+    "tvTypes": [
+      "TvSeries",
+      "Movie",
+      "Cartoon"
+    ],
+    "iconUrl": "https://blogdepelis.net/wp-content/uploads/2026/08/cropped-62f9606d-55d9-4145-af09-46df9ff4b90c-32x32.png",
+    "language": "mx",
+    "fileSize": 18000
   }
 ]
