@@ -43,7 +43,16 @@ jobs:
       - name: Build Plugins
         run: |
           cd $GITHUB_WORKSPACE/src
-          ./gradlew make makePluginsJson
+          for attempt in 1 2 3; do
+            if ./gradlew make makePluginsJson; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            echo "Gradle fallo (intento $attempt), reintentando en 15s..."
+            sleep 15
+          done
           cp **/build/*.cs3 $GITHUB_WORKSPACE/builds/ || echo "No .cs3 files found"
           cp build/plugins.json $GITHUB_WORKSPACE/builds/
 
