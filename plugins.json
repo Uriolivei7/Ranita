@@ -141,6 +141,26 @@
         "name": "Atalayas21Provider"
     },
     {
+        "iconUrl": "https://blogdepelis.net/favicon.ico",
+        "fileHash": "sha256-fa11017709bdd649e7390c319e0967b1e6f649bb111f50400443667ddee055ab",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
+        "fileSize": 18694,
+        "status": 1,
+        "language": "es",
+        "authors": [
+            "Ranita"
+        ],
+        "tvTypes": [
+            "Movie"
+        ],
+        "version": 3,
+        "internalName": "BlogdepelisProvider",
+        "description": "https://blogdepelis.net/",
+        "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/BlogdepelisProvider.cs3",
+        "name": "BlogdepelisProvider"
+    },
+    {
         "fileHash": "sha256-9dbc7844a6d85d6675f74214d2bbaef7f053dc23837e99efc32806189547107a",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
