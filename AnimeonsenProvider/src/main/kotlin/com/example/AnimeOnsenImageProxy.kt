@@ -13,6 +13,7 @@ import java.util.concurrent.TimeUnit
 
 object AnimeOnsenImageProxy {
     private const val TAG = "AnimeOnsen"
+    private const val FIXED_PORT = 17866
     private var server: ServerSocket? = null
     private var port: Int = 0
 
@@ -22,6 +23,8 @@ object AnimeOnsenImageProxy {
             .readTimeout(15, TimeUnit.SECONDS)
             .build()
     }
+
+    fun ensureStarted() = start()
 
     fun poster(id: String): String {
         start()
@@ -34,8 +37,20 @@ object AnimeOnsenImageProxy {
         synchronized(this) {
             if (server != null) return
             try {
-                val s = ServerSocket(0, 32, InetAddress.getByName("127.0.0.1"))
-                port = s.localPort
+                val loopback = InetAddress.getByName("127.0.0.1")
+                var s: ServerSocket? = null
+                for (p in FIXED_PORT until FIXED_PORT + 8) {
+                    try {
+                        s = ServerSocket(p, 32, loopback)
+                        port = p
+                        break
+                    } catch (_: Exception) {
+                    }
+                }
+                if (s == null) {
+                    s = ServerSocket(0, 32, loopback)
+                    port = s.localPort
+                }
                 server = s
                 Thread {
                     while (!s.isClosed) {
