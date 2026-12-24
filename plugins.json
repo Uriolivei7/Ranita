@@ -43,10 +43,10 @@
         "name": "AnimeLatinoComProvider"
     },
     {
-        "fileHash": "sha256-81b22273aa7c927a0d2403b4f632604cda197341fdff8916f355a200007fc96d",
+        "fileHash": "sha256-163879adcdd42d1a51883b7643f0f05fe4ac2f25d4a30223f80aae834eca4e8d",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 74103,
+        "fileSize": 75694,
         "status": 1,
         "language": "en",
         "authors": [
@@ -57,7 +57,7 @@
             "Anime",
             "AnimeMovie"
         ],
-        "version": 10,
+        "version": 12,
         "internalName": "AnimeonsenProvider",
         "description": "Animes Subtitulos en varios idiomas",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/AnimeonsenProvider.cs3",
