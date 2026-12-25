@@ -742,6 +742,26 @@
         "name": "PoseidonHDProvider"
     },
     {
+        "iconUrl": "https://www.princesastv.org/favicon.ico",
+        "fileHash": "sha256-97d66326dcda8b026bb4b03a3868871cf92fe30e154da702ea9390d2a8a313d8",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
+        "fileSize": 22918,
+        "status": 1,
+        "language": "es",
+        "authors": [
+            "Ranita"
+        ],
+        "tvTypes": [
+            "Movie"
+        ],
+        "version": 1,
+        "internalName": "PrincesastvProvider",
+        "description": "PrincesasTV - Pel\u00edculas de princesas y Barbie en espa\u00f1ol latino",
+        "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/PrincesastvProvider.cs3",
+        "name": "PrincesastvProvider"
+    },
+    {
         "fileHash": "sha256-bd06b2ed7d35fd7e4175f71ac25406742d71c14144cdde2f78ef92b0a46605e5",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
