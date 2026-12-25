@@ -250,7 +250,7 @@
     "authors": [
       "Ranita"
     ],
-    "description": "Plugin para K-Dramas y C-Dramas con subtÃ­tulos en espaÃ±ol de EspaÃ±a",
+    "description": "Plugin para K-Dramas y C-Dramas con subtitulos en español de España",
     "tvTypes": [
       "Anime",
       "Anime"
@@ -1029,5 +1029,24 @@
     "iconUrl": "https://blogdepelis.net/wp-content/uploads/2026/08/cropped-62f9606d-55d9-4145-af09-46df9ff4b90c-32x32.png",
     "language": "mx",
     "fileSize": 18000
+  },
+  {
+    "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/PrincesastvProvider.cs3",
+    "status": 1,
+    "version": 1,
+    "apiVersion": 1,
+    "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
+    "name": "PrincesasTV",
+    "internalName": "PrincesastvProvider",
+    "authors": [
+      "Ranita"
+    ],
+    "description": "https://www.princesastv.org/",
+    "tvTypes": [
+      "Movie"
+    ],
+    "iconUrl": "https://www.princesastv.org/wp-content/uploads/2026/11/princesastv-favicon-512-150x150.png",
+    "language": "mx",
+    "fileSize": 22000
   }
 ]
