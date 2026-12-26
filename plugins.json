@@ -122,19 +122,19 @@
     },
     {
         "iconUrl": "https://atalayas21.com/favicon.ico",
-        "fileHash": "sha256-0e0baaafea0f6d3a1de1bfcfb296e4ab70923e0fa1f70092fbc13a5b9114773d",
+        "fileHash": "sha256-50bd21c9f70ff5634dc6b835b77456fcc04fd68f9b7a2036c4c186e9bbb7ccab",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 32230,
+        "fileSize": 44765,
         "status": 1,
         "language": "es",
         "authors": [
             "Ranita"
         ],
         "tvTypes": [
-            "AsianDrama"
+            "TvSeries"
         ],
-        "version": 1,
+        "version": 2,
         "internalName": "Atalayas21Provider",
         "description": "Series b\u00edblicas cristianas gratuitas",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/Atalayas21Provider.cs3",
