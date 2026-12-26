@@ -13,7 +13,7 @@ import org.jsoup.Jsoup
 class PrimevideoProvider : MainAPI() {
     override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries)
     override var lang = "en"
-    override var mainUrl = "https://net89.cc"
+    override var mainUrl = "https://net90.cc"
     override var name = "PrimeVideo"
     override val hasMainPage = true
     private val ott = "pv"
@@ -211,7 +211,8 @@ class PrimevideoProvider : MainAPI() {
                 val request = chain.request()
                 val url = request.url.toString()
 
-                if (!url.contains(".m3u8") && !url.contains(".ts") && !url.contains(".jpg")) {
+                if (!url.contains(".m3u8") && !url.contains(".ts") && !url.contains(".jpg") &&
+                    !url.contains(".vtt") && !url.contains(".srt")) {
                     return chain.proceed(request)
                 }
 
@@ -241,6 +242,10 @@ class PrimevideoProvider : MainAPI() {
                     .build()
 
                 val response = chain.proceed(newRequest)
+
+                if (url.contains(".m3u8")) {
+                    return repairNetmirrorResponse(response, newRequest)
+                }
 
                 try {
                     val body = response.peekBody(1048576L)
@@ -280,14 +285,32 @@ class PrimevideoProvider : MainAPI() {
                 val player = tryParseJson<NewTvPlayerResponse>(pResp.text)
                 val linkUrl = player?.video_link?.takeIf { it.isNotBlank() }
                 if (linkUrl != null) {
-                    Log.e("PrimeVideo", "API player OK host=${try { java.net.URL(linkUrl).host } catch (_: Exception) { linkUrl.take(60) }}")
-                    callback(newExtractorLink(name, name, linkUrl, type = ExtractorLinkType.M3U8) {
-                        referer = player.referer?.takeIf { it.isNotBlank() } ?: "$apiBase/"
-                    })
-                    emitted++
-                    return done("API")
+                    val ref = player.referer?.takeIf { it.isNotBlank() } ?: "$mainUrl/"
+                    val masterText = app.get(linkUrl, headers = mapOf(
+                        "User-Agent" to "Mozilla/5.0 (Linux; Android 13; Pixel 5 Build/TQ3A.230901.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/144.0.7559.132 Safari/537.36 /OS.Gatu v3.0",
+                        "Referer" to ref,
+                        "Origin" to mainUrl
+                    ), timeout = 10L).text
+                    val variants = netmasterVariants(masterText)
+                    val broken = masterText.contains("https:///")
+                    Log.d("PrimeVideo", "API master id=$id variants=$variants brokenCdn=$broken len=${masterText.length}")
+                    if (variants > 0 && !broken) {
+                        Log.e("PrimeVideo", "API player OK host=${try { java.net.URL(linkUrl).host } catch (_: Exception) { linkUrl.take(60) }}")
+                        callback(newExtractorLink(name, name, linkUrl, type = ExtractorLinkType.M3U8) {
+                            referer = ref
+                            headers = mapOf(
+                                "User-Agent" to "Mozilla/5.0 (Linux; Android 13; Pixel 5 Build/TQ3A.230901.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/144.0.7559.132 Safari/537.36 /OS.Gatu v3.0",
+                                "Referer" to ref,
+                                "Origin" to mainUrl
+                            )
+                        })
+                        emitted++
+                        return done("API")
+                    }
+                    Log.w("PrimeVideo", "API player master sin fuente (variants=$variants broken=$broken), probando WEB")
+                } else {
+                    Log.w("PrimeVideo", "API player sin video_link: ${pResp.text.take(160)}")
                 }
-                Log.w("PrimeVideo", "API player sin video_link: ${pResp.text.take(160)}")
             }
         } catch (e: Exception) {
             Log.w("PrimeVideo", "API player fallo: ${e::class.simpleName}: ${e.message}")
@@ -301,7 +324,7 @@ class PrimevideoProvider : MainAPI() {
         lastBypassCookie = cookie
         Log.d("PrimeVideo", "loadLinks WEB id=$id")
 
-        for (domain in listOf("https://net89.cc", "https://net11.cc", "https://net27.cc")) {
+        for (domain in listOf("https://net90.cc", "https://net11.cc", "https://net27.cc")) {
             try {
                 val resp = app.get("$domain/mobile/pv/playlist.php?id=$id", headers = mobileHeaders(ott, cookie))
                 val items = tryParseJsonList<PlaylistItem>(resp.text)
@@ -318,6 +341,17 @@ class PrimevideoProvider : MainAPI() {
 
                     val m3u8 = (if (fixedSrc.startsWith("http")) fixedSrc else "$domain$fixedSrc") + "&_t=${System.currentTimeMillis()}"
                     Log.d("PrimeVideo", "M3U8 WEB host=${try { java.net.URL(m3u8).host } catch (_: Exception) { domain }}")
+
+                    val webMaster = try {
+                        app.get(m3u8, headers = mobileHeaders(ott, cookie, mapOf("Referer" to "$domain/mobile/home?app=1")), timeout = 10L).text
+                    } catch (_: Exception) { "" }
+                    val webVariants = netmasterVariants(webMaster)
+                    val webBroken = webMaster.contains("https:///")
+                    Log.d("PrimeVideo", "WEB master id=$id variants=$webVariants brokenCdn=$webBroken len=${webMaster.length}")
+                    if (webVariants == 0 || webBroken || !webMaster.startsWith("#EXT")) {
+                        Log.w("PrimeVideo", "WEB master sin fuente en $domain, probando siguiente")
+                        continue
+                    }
 
                     items.firstOrNull()?.tracks.orEmpty().forEach { t ->
                         if (t.kind == "captions" && !t.file.isNullOrBlank()) {

@@ -198,8 +198,8 @@ suspend fun bypass(mainUrl: String): String {
         "Cache-Control" to "max-age=0",
         "Connection" to "keep-alive",
         "Content-Type" to "application/x-www-form-urlencoded",
-        "Origin" to "https://net89.cc",
-        "Referer" to "https://net89.cc/verify2",
+        "Origin" to "https://net90.cc",
+        "Referer" to "https://net90.cc/verify2",
         "sec-ch-ua" to "\"Google Chrome\";v=\"147\", \"Not.A/Brand\";v=\"8\", \"Chromium\";v=\"147\"",
         "sec-ch-ua-mobile" to "?0",
         "sec-ch-ua-platform" to "\"Windows\"",
@@ -217,55 +217,71 @@ suspend fun bypass(mainUrl: String): String {
         .followRedirects(false)
         .followSslRedirects(false)
         .build()
-    val request = okhttp3.Request.Builder()
-        .url("https://net89.cc/verify.php")
-        .post(formBody)
-        .apply { headers.forEach { (k, v) -> addHeader(k, v) } }
-        .build()
+    var postUrl = "https://net90.cc/verify.php"
+    var postHeaders = headers
     try {
-        val response = client.newCall(request).execute()
-        val newCookie = response.headers("Set-Cookie")
-            .firstOrNull { it.startsWith("t_hash_t=") }
-            ?.substringAfter("t_hash_t=")
-            ?.substringBefore(";")
-            ?.trim()
-        val allSetCookie = response.headers("Set-Cookie")
-        response.close()
-        if (!newCookie.isNullOrBlank()) {
-            NetflixMirrorStorage.saveCookie(newCookie)
-
-            val addHash = allSetCookie.firstOrNull { it.startsWith("addhash=") }
-                ?.substringAfter("addhash=")
+        for (hop in 0..2) {
+            val request = okhttp3.Request.Builder()
+                .url(postUrl)
+                .post(formBody)
+                .apply { postHeaders.forEach { (k, v) -> addHeader(k, v) } }
+                .build()
+            val response = client.newCall(request).execute()
+            val allSetCookie = response.headers("Set-Cookie")
+            val newCookie = allSetCookie.firstOrNull { it.startsWith("t_hash_t=") }
+                ?.substringAfter("t_hash_t=")
                 ?.substringBefore(";")
                 ?.trim()
-            if (!addHash.isNullOrBlank()) {
-                NetflixMirrorStorage.saveAddhash(addHash)
-                Log.d("BYPASS", "Got addhash from verify.php: $addHash")
-            }
+            val origin = java.net.URL(postUrl).let { "${it.protocol}://${it.host}" }
+            val location = response.header("Location")
+            response.close()
+            if (!newCookie.isNullOrBlank()) {
+                NetflixMirrorStorage.saveCookie(newCookie)
 
-            if (addHash.isNullOrBlank()) {
-                try {
-                    val tHashCookie = "t_hash_t=$newCookie"
-                    val verify2Resp = client.newCall(okhttp3.Request.Builder()
-                        .url("https://net89.cc/verify2")
-                        .header("Cookie", tHashCookie)
-                        .apply { headers.forEach { (k, v) -> if (k != "Content-Type") addHeader(k, v) } }
-                        .build()
-                    ).execute()
-                    val verify2Html = verify2Resp.body?.string().orEmpty()
-                    verify2Resp.close()
-                    val addHash2 = Regex("""data-addhash="([^"]+)"""").find(verify2Html)?.groupValues?.get(1)
-                    if (!addHash2.isNullOrBlank()) {
-                        NetflixMirrorStorage.saveAddhash(addHash2)
-                        Log.d("BYPASS", "Got addhash from verify2: $addHash2")
-                    }
-                } catch (_: Exception) { }
-            }
+                val addHash = allSetCookie.firstOrNull { it.startsWith("addhash=") }
+                    ?.substringAfter("addhash=")
+                    ?.substringBefore(";")
+                    ?.trim()
+                if (!addHash.isNullOrBlank()) {
+                    NetflixMirrorStorage.saveAddhash(addHash)
+                    Log.d("BYPASS", "Got addhash from verify.php: $addHash")
+                }
 
-            Log.d("BYPASS", "Got new token: ${newCookie.take(60)}")
-            return newCookie
+                if (addHash.isNullOrBlank()) {
+                    try {
+                        val tHashCookie = "t_hash_t=$newCookie"
+                        val verify2Resp = client.newCall(okhttp3.Request.Builder()
+                            .url("$origin/verify2")
+                            .header("Cookie", tHashCookie)
+                            .apply { postHeaders.forEach { (k, v) -> if (k != "Content-Type") addHeader(k, v) } }
+                            .build()
+                        ).execute()
+                        val verify2Html = verify2Resp.body?.string().orEmpty()
+                        verify2Resp.close()
+                        val addHash2 = Regex("""data-addhash="([^"]+)"""").find(verify2Html)?.groupValues?.get(1)
+                        if (!addHash2.isNullOrBlank()) {
+                            NetflixMirrorStorage.saveAddhash(addHash2)
+                            Log.d("BYPASS", "Got addhash from verify2: $addHash2")
+                        }
+                    } catch (_: Exception) { }
+                }
+
+                Log.d("BYPASS", "Got new token: ${newCookie.take(60)}")
+                return newCookie
+            }
+            if (location.isNullOrBlank()) {
+                Log.d("BYPASS", "No t_hash_t in Set-Cookie")
+                break
+            }
+            val next = java.net.URL(java.net.URL(postUrl), location).toString()
+            val nextOrigin = java.net.URL(next).let { "${it.protocol}://${it.host}" }
+            Log.d("BYPASS", "verify.php redirect ($hop) -> $next")
+            postUrl = next
+            postHeaders = headers.toMutableMap().apply {
+                put("Origin", nextOrigin)
+                put("Referer", "$nextOrigin/verify2")
+            }
         }
-        Log.d("BYPASS", "No t_hash_t in Set-Cookie")
     } catch (e: Exception) {
         Log.d("BYPASS", "verify.php failed: ${e.message}")
         NetflixMirrorStorage.clearCookie()
@@ -273,7 +289,7 @@ suspend fun bypass(mainUrl: String): String {
 
     try {
         Log.d("BYPASS", "POST fallo, probando WebView verify2...")
-        val wvCookie = webViewBypass("https://net89.cc")
+        val wvCookie = webViewBypass("https://net90.cc")
         if (!wvCookie.isNullOrBlank()) {
             NetflixMirrorStorage.saveCookie(wvCookie)
             Log.d("BYPASS", "Got token via WebView")
@@ -439,6 +455,59 @@ val newTvDomains = listOf(
 )
 
 fun decodeBase64(value: String): String = String(Base64.decode(value, Base64.DEFAULT))
+
+fun netmasterVariants(text: String): Int =
+    text.lines().count { it.trim().startsWith("#EXT-X-STREAM-INF") }
+
+fun repairNetmirrorMaster(text: String, mainUrl: String): String {
+    var fixed = text.replace("https:///files/", "$mainUrl/hls/")
+    val lines = fixed.lines().filter { line ->
+        val t = line.trim()
+        !t.startsWith("#EXT-X-IMAGE-STREAM-INF") &&
+        !t.startsWith("#EXT-X-MEDIA:TYPE=IMAGE") &&
+        !t.startsWith("https:///") &&
+        !t.contains("URI=\"https:///")
+    }
+    val hasAudioRenditions = lines.any { it.startsWith("#EXT-X-MEDIA:TYPE=AUDIO") }
+    val out = if (hasAudioRenditions) {
+        lines.map { line ->
+            if (line.trim().startsWith("#EXT-X-STREAM-INF") &&
+                line.contains("AUDIO=") && !line.contains("CODECS=")) {
+                line.replace("AUDIO=", "CODECS=\"avc1.64001f,mp4a.40.2\",AUDIO=")
+            } else line
+        }
+    } else lines
+    val audios = out.count { it.startsWith("#EXT-X-MEDIA:TYPE=AUDIO") }
+    val subs = out.count { it.startsWith("#EXT-X-MEDIA:TYPE=SUBTITLES") }
+    val variants = out.count { it.trim().startsWith("#EXT-X-STREAM-INF") }
+    val codecsAdded = out.count { it.trim().startsWith("#EXT-X-STREAM-INF") && it.contains("CODECS=") }
+    Log.d("Netmirror", "master tracks audios=$audios subs=$subs variants=$variants codecs=$codecsAdded")
+    return out.joinToString("\n")
+}
+
+fun repairNetmirrorResponse(response: Response, request: okhttp3.Request): Response {
+    val body = response.body ?: return response
+    val text = try { body.string() } catch (_: Exception) { return response }
+    if (!text.startsWith("#EXT")) {
+        return response.newBuilder()
+            .body(ResponseBody.create(body.contentType(), text))
+            .build()
+    }
+    val fixed = repairNetmirrorMaster(text, request.url.toString().let { u ->
+        Regex("https://([^/]+)/").find(u)?.groupValues?.get(1)?.let { "https://$it" } ?: "https://net90.cc"
+    })
+    if (fixed == text) {
+        return response.newBuilder()
+            .body(ResponseBody.create(body.contentType() ?: "application/vnd.apple.mpegurl".toMediaType(), text))
+            .build()
+    }
+    Log.d("Netmirror", "master reparado len=${text.length}->${fixed.length} url=${request.url}")
+    return response.newBuilder()
+        .body(ResponseBody.create("application/vnd.apple.mpegurl".toMediaType(), fixed))
+        .removeHeader("Content-Length")
+        .removeHeader("Content-Encoding")
+        .build()
+}
 
 private var resolvedApiUrl: String = ""
 private var cachedRawTokenHash: String = ""
@@ -728,7 +797,7 @@ data class PlaylistItem(
     val tracks: List<PlaylistTrack>? = null
 )
 
-val playPhpDomains = listOf("https://net89.cc", "https://net11.cc", "https://net27.cc")
+val playPhpDomains = listOf("https://net90.cc", "https://net11.cc", "https://net27.cc")
 
 val customMasters = java.util.concurrent.ConcurrentHashMap<String, String>()
 private val customMastersLogged = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -784,10 +853,13 @@ fun createNetmirrorInterceptor(): Interceptor {
                 .header("Cookie", "hd=on")
                 .header("Connection", "close")
                 .header("Cache-Control", "no-cache")
-            return@Interceptor chain.proceed(builder.build())
+            val resp = chain.proceed(builder.build())
+            if (url.contains(".m3u8")) return@Interceptor repairNetmirrorResponse(resp, builder.build())
+            return@Interceptor resp
         }
 
-        chain.proceed(request)
+        val resp = chain.proceed(request)
+        if (url.contains(".m3u8")) repairNetmirrorResponse(resp, request) else resp
     }
 }
 
@@ -858,8 +930,8 @@ fun m3u8CdnFixInterceptor(): Interceptor {
             Log.d("Netmirror", "M3U8 OK: $url len=${body.length} hasBrokenCdn=${body.contains("https:///files/")} in=${inParam?.take(50)}")
             var fixed = body
             if (fixed.contains("https:///files/")) {
-                fixed = fixed.replace("https:///files/", "https://net89.cc/hls/")
-                Log.d("Netmirror", "CDN fix broken →net89.cc/hls/: $url")
+                fixed = fixed.replace("https:///files/", "https://net90.cc/hls/")
+                Log.d("Netmirror", "CDN fix broken →net90.cc/hls/: $url")
                 Log.d("Netmirror", "Fixed broken CDN URLs (→net11.cc/hls/): $url")
             }
             val relSegmentRegex = Regex("^(?!#)([^\n\r]+)$", RegexOption.MULTILINE)
@@ -932,7 +1004,7 @@ suspend fun getPlaylistUrl(
         return null
     }
     val cleanHash = playHash.split("::").take(3).joinToString("::")
-    val hlsDomains = listOf("https://net89.cc", "https://net11.cc", "https://net27.cc").distinct()
+    val hlsDomains = listOf("https://net90.cc", "https://net11.cc", "https://net27.cc").distinct()
     var tracks: List<PlaylistTrack> = emptyList()
     var sourceUrl: String? = null
     val plCookie = cookie
