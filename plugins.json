@@ -488,10 +488,10 @@
         "name": "LatanimeProvider"
     },
     {
-        "fileHash": "sha256-a56d463fcabfdfad3f42521ba5b4f668417d5332fcf5e74d5234dbd1c78b5a13",
+        "fileHash": "sha256-0365dba6afa0ed305c943dc8bcd797e3cb2ead7ffa8deeb01ce5a70075cc4c03",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 132563,
+        "fileSize": 133057,
         "status": 1,
         "language": "es",
         "authors": [
@@ -503,7 +503,7 @@
             "Cartoon",
             "Anime"
         ],
-        "version": 8,
+        "version": 9,
         "internalName": "MhdflixProvider",
         "description": "Contenido en Latino",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/MhdflixProvider.cs3",
@@ -821,10 +821,10 @@
         "name": "SeriesdonghuaProvider"
     },
     {
-        "fileHash": "sha256-8c4e7dd0ad81d503c584461c5f7a85d9caba7caf477ff483930119bda4b990fb",
+        "fileHash": "sha256-115e623be2c1194c358644f1eab33fffe9db69f01aa52d8ff34b357cb1a4cc1c",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 135849,
+        "fileSize": 135618,
         "status": 1,
         "language": "es",
         "authors": [
@@ -862,10 +862,10 @@
         "name": "SeriesmetroProvider"
     },
     {
-        "fileHash": "sha256-bc0d217dff0b3bbbcc7e7bdae7e69a5ee458826db455542c4a785c22d2be4e75",
+        "fileHash": "sha256-d96243d0855dae367e2231f541a52eb5e958d9daf2b5cd62c8a38547c5dba2ff",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 145991,
+        "fileSize": 145856,
         "status": 1,
         "language": "es",
         "authors": [
