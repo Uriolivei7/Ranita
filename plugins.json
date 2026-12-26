@@ -181,10 +181,10 @@
     },
     {
         "iconUrl": "https://danimados.cc/favicon.ico",
-        "fileHash": "sha256-f05e53a2340bbdfa3a72bac103460418ceb28321a4f73e3cda2173b15cec90f4",
+        "fileHash": "sha256-71279601a81c97e5336f9bf228958fcf4e0756fb34bf22eb21d3e8612e7d2fbf",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 126374,
+        "fileSize": 126352,
         "status": 1,
         "language": "mx",
         "authors": [
@@ -193,7 +193,7 @@
         "tvTypes": [
             "Cartoon"
         ],
-        "version": 16,
+        "version": 4,
         "internalName": "DanimadosProvider",
         "description": "Series animadas y caricaturas en Espa\u00f1ol Latino",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/DanimadosProvider.cs3",
