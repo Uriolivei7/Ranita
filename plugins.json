@@ -513,7 +513,7 @@
   {
     "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/Atalayas21Provider.cs3",
     "status": 1,
-    "version": 1,
+    "version": 2,
     "apiVersion": 1,
     "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
     "name": "Atalayas21",
@@ -528,7 +528,7 @@
     ],
     "iconUrl": "https://atalayas21.com/images/favicon-96x96.png",
     "language": "mx",
-    "fileSize": 30000
+    "fileSize": 43000
   },
   {
     "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/TeleonlineProvider.cs3",
