@@ -206,13 +206,14 @@ class KaoVoeExtractor {
         var emitted = false
         if (m3u8 != null) {
             Log.d(KAO_TAG, "[Voe] Found M3U8: ${m3u8.take(100)}")
-            M3u8Helper.generateM3u8(
-                sourceName,
-                m3u8,
-                "$pageOrigin/",
-                headers = mapOf("Origin" to "$pageOrigin/"),
-                name = "Voe",
-            ).forEach(callback)
+
+            callback.invoke(
+                newExtractorLink(sourceName, "Voe", m3u8, ExtractorLinkType.M3U8) {
+                    this.referer = "$pageOrigin/"
+                    this.quality = Qualities.Unknown.value
+                    this.headers = mapOf("Origin" to "$pageOrigin/")
+                }
+            )
             emitted = true
         }
         if (mp4 != null) {

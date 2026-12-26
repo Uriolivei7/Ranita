@@ -509,7 +509,16 @@ open class MhdflixVoe : ExtractorApi() {
         var emitted = false
         if (m3u8 != null) {
             Log.d("MhdflixVoe", "[Voe] Found M3U8: ${m3u8.take(100)}")
-            M3u8Helper.generateM3u8(name, m3u8, "$pageOrigin/", headers = mapOf("Origin" to "$pageOrigin/")).forEach(callback)
+
+            callback.invoke(newExtractorLink(name, name, m3u8, ExtractorLinkType.M3U8) {
+                this.referer = pageUrl
+                this.quality = Qualities.Unknown.value
+                this.headers = mapOf(
+                    "Origin" to "$pageOrigin/",
+                    "Referer" to pageUrl,
+                    "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+                )
+            })
             emitted = true
         }
         if (mp4 != null) {

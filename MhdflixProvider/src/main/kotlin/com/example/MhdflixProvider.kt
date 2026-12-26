@@ -32,7 +32,7 @@ class MhdflixProvider : MainAPI() {
         var pluginContext: Context? = null
     }
 
-    override var mainUrl = "https://ww1.mhdflix.com"
+    override var mainUrl = "https://ww2.mhdflix.com"
     override var name = "MHDFLIX"
     override val hasMainPage = true
     override var lang = "mx"
@@ -564,13 +564,10 @@ class MhdflixProvider : MainAPI() {
     }
 
     private fun fixEmbedUrl(url: String): String {
+
         return url
-            .replaceFirst("https://minochinos.com", "https://vidhidepro.com")
             .replaceFirst("https://hglink.to", "https://streamwish.to")
             .replaceFirst("https://swdyu.com", "https://streamwish.to")
-            .replaceFirst("https://mivalyo.com", "https://vidhidepro.com")
-            .replaceFirst("https://dinisglows.com", "https://vidhidepro.com")
-            .replaceFirst("https://dhtpre.com", "https://vidhidepro.com")
             .replaceFirst("https://bysedikamoum.com", "https://filemoon.sx")
             .replaceFirst("https://filemoon.link", "https://filemoon.sx")
     }
@@ -595,7 +592,9 @@ class MhdflixProvider : MainAPI() {
 
     private fun isVidHideFamily(url: String): Boolean {
         val h = try { java.net.URL(url).host.lowercase() } catch (_: Exception) { "" }
-        return h.contains("vidhide") || h.contains("filelions")
+        return h.contains("vidhide") || h.contains("filelions") ||
+            h.contains("minochinos") || h.contains("mivalyo") ||
+            h.contains("dinisglows") || h.contains("dhtpre") || h.contains("morencius")
     }
 
     private fun parseHlsLinksMap(unpacked: String): Map<String, String> {
@@ -662,7 +661,9 @@ class MhdflixProvider : MainAPI() {
             val resolved = orderedKeys.mapNotNull { key ->
                 var u = linksMap[key] ?: return@mapNotNull null
                 if (u.startsWith("//")) u = "https:$u"
-                if (u.startsWith("/")) u = "https://vidhidepro.com$u"
+                val embedOrigin = Regex("""^(https?://[^/]+)""").find(url)?.groupValues?.get(1)
+                    ?: "https://vidhidepro.com"
+                if (u.startsWith("/")) u = "$embedOrigin$u"
                 if (!u.startsWith("http")) return@mapNotNull null
                 Variant(key, u)
             }
@@ -673,6 +674,7 @@ class MhdflixProvider : MainAPI() {
                 "Referer" to url,
             )
             val reachable = java.util.Collections.synchronizedSet(mutableSetOf<Variant>())
+            val redirectReachable = java.util.Collections.synchronizedSet(mutableSetOf<Variant>())
             val redirectFallback = java.util.Collections.synchronizedSet(mutableSetOf<Variant>())
             coroutineScope {
                 resolved.map { v ->
@@ -695,7 +697,7 @@ class MhdflixProvider : MainAPI() {
                                     val tok = tr.code in 200..299 && tr.text.trimStart().startsWith("#EXTM3U")
                                     Log.d("Mhdflix-Links", "[VH-Pro] probe ${v.key} redirect -> ${tr.code} m3u8=$tok ${target.take(100)}")
                                     if (tok) {
-                                        reachable.add(Variant(v.key, target))
+                                        redirectReachable.add(Variant(v.key, target))
                                         targetOk = true
                                     }
                                 }
@@ -709,12 +711,18 @@ class MhdflixProvider : MainAPI() {
             }
             val reachableOrdered = orderedKeys.mapNotNull { k -> reachable.firstOrNull { it.key == k } }
             val toEmit = if (reachableOrdered.isNotEmpty()) {
-                reachableOrdered + orderedKeys.mapNotNull { k ->
-                    redirectFallback.firstOrNull { it.key == k && reachableOrdered.none { ready -> ready.key == k } }
-                }
+
+                reachableOrdered
             } else {
-                Log.w("Mhdflix-Links", "[VH-Pro] ningún master responde, emitiendo todos igual")
-                resolved
+                val redirected = orderedKeys.mapNotNull { k -> redirectReachable.firstOrNull { it.key == k } } +
+                    orderedKeys.mapNotNull { k -> redirectFallback.firstOrNull { it.key == k } }
+                if (redirected.isNotEmpty()) {
+                    Log.d("Mhdflix-Links", "[VH-Pro] solo variantes redirigidas disponibles (${redirected.size})")
+                    redirected
+                } else {
+                    Log.w("Mhdflix-Links", "[VH-Pro] ningún master responde, emitiendo todos igual")
+                    resolved
+                }
             }
 
             val vidHeaders = mapOf(
