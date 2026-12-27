@@ -784,10 +784,10 @@
         "name": "ReanimeProvider"
     },
     {
-        "fileHash": "sha256-47d0f8f106f232cfc2a66f6661bfa5d0400514fc661a6ec6b437f9f9d4eaba2d",
+        "fileHash": "sha256-7ed4638d8f25ed7b62f576be767b9f75ee9660362294b2ecb571c9202c186faa",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 39344,
+        "fileSize": 146346,
         "status": 1,
         "language": "es",
         "authors": [
@@ -797,7 +797,7 @@
             "TvSeries",
             "Cartoon"
         ],
-        "version": 21,
+        "version": 4,
         "internalName": "RetrotveProvider",
         "description": "Contenido en Latino",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/RetrotveProvider.cs3",
