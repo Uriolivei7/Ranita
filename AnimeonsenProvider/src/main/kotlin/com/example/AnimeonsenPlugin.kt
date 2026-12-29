@@ -9,6 +9,7 @@ import android.util.Log
 class AnimeonsenPlugin: Plugin() {
     override fun load(context: Context) {
         AnimeonsenProvider.pluginContext = context
+        Thread { runCatching { AnimeOnsenImageProxy.ensureStarted() } }.apply { isDaemon = true }.start()
         registerMainAPI(AnimeonsenProvider())
     }
 }
