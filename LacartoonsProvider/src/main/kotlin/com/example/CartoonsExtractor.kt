@@ -30,7 +30,6 @@ open class Cubeembed : ExtractorApi() {
 
     companion object {
         private const val TAG = "Cubeembed"
-        // Claves extraidas del bundle de Turbovio (codepoints de keyChars/saltChars)
         private const val KEYBASE = "1d54a1d53c1d56e1d6811d53c1d6831d4da1d4d41d4e81d7d91d7da1d7db"
         private const val IVBASE = "1f5101f5dd1f5111f6aa1f6e126a1"
         private const val UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36"
@@ -54,18 +53,21 @@ open class Cubeembed : ExtractorApi() {
             Log.w(TAG, "Turbovio sin fuente")
             return
         }
-        val isHls = res.streamUrl.contains(".m3u8") || res.streamUrl.contains(".txt")
-        callback(newExtractorLink(this.name, this.name, res.streamUrl, if (isHls) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO) {
-            this.referer = res.referer
-            this.headers = mapOf(
-                "User-Agent" to UA,
-                "Referer" to res.referer,
-                "Origin" to res.origin,
-                "Accept" to "*/*",
-            )
-            this.quality = Qualities.Unknown.value
-        })
-        Log.d(TAG, "emitted ${res.streamUrl.take(120)}")
+        res.streamUrls.forEachIndexed { idx, streamUrl ->
+            val isHls = streamUrl.contains(".m3u8") || streamUrl.contains(".txt")
+            val label = if (idx == 0) this.name else "${this.name} (Alt $idx)"
+            callback(newExtractorLink(this.name, label, streamUrl, if (isHls) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO) {
+                this.referer = res.referer
+                this.headers = mapOf(
+                    "User-Agent" to UA,
+                    "Referer" to res.referer,
+                    "Origin" to res.origin,
+                    "Accept" to "*/*",
+                )
+                this.quality = Qualities.Unknown.value
+            })
+            Log.d(TAG, "emitted[$idx] ${streamUrl.take(120)}")
+        }
     }
 
     private suspend fun resolveTurbovio(inputUrl: String, subtitleCallback: (SubtitleFile) -> Unit): TurbovioResolved? {
@@ -86,6 +88,7 @@ open class Cubeembed : ExtractorApi() {
                 headers = mapOf("User-Agent" to UA, "Referer" to "https://cubeembed.rpmvid.com/"),
                 timeout = 20L,
             )
+            Log.d(TAG, "resolve api http=${r.code} len=${r.text.length} file1=$file1")
             val j = JSONObject(r.text)
             pageUrl = j.optString("url", "")
             if (pageUrl.isEmpty()) {
@@ -119,20 +122,23 @@ open class Cubeembed : ExtractorApi() {
         val resp = app.get(trackingUrl, headers = trackHeaders, timeout = 25L)
         val xt = resp.headers["x-tracking"] ?: resp.headers["X-Tracking"]
         if (xt.isNullOrBlank()) {
-            Log.w(TAG, "sin x-tracking (http ${resp.code})")
+            Log.w(TAG, "sin x-tracking (http ${resp.code}) host=$host slug=$slug")
             return null
         }
         val decrypted = aesDecrypt(xt, host)
         val obj = JSONObject(decrypted)
         val stream = obj.optJSONObject("stream") ?: obj
-        val src = listOf("hls", "tiktok", "direct")
+        val sources = listOf("hls", "hls_alt", "tiktok", "direct")
             .map { stream.optString(it, "") }
-            .firstOrNull { it.isNotBlank() }
-        if (src.isNullOrBlank()) {
-            Log.w(TAG, "stream sin hls/tiktok/direct")
+            .filter { it.startsWith("http") }
+            .distinct()
+        if (sources.isEmpty()) {
+            Log.w(TAG, "stream sin hls/hls_alt/tiktok/direct keys=${stream.keys().asSequence().toList()}")
             return null
         }
-        Log.d(TAG, "Turbovio src host=${try { URL(src).host } catch (_: Exception) { "?" }}")
+        sources.forEach { s ->
+            Log.d(TAG, "Turbovio src host=${try { URL(s).host } catch (_: Exception) { "?" }}")
+        }
 
         // Subtitles (si vienen)
         val subs = stream.optJSONArray("subtitles")
@@ -146,7 +152,7 @@ open class Cubeembed : ExtractorApi() {
             }
         }
 
-        return TurbovioResolved(src, referer = "https://$host/", origin = "https://$host")
+        return TurbovioResolved(sources, referer = "https://$host/", origin = "https://$host")
     }
 
     private fun dayHex(): String = (System.currentTimeMillis() / 86_400_000L).toString(16)
@@ -202,7 +208,7 @@ open class Cubeembed : ExtractorApi() {
         return out
     }
 
-    private data class TurbovioResolved(val streamUrl: String, val referer: String, val origin: String)
+    private data class TurbovioResolved(val streamUrls: List<String>, val referer: String, val origin: String)
 }
 
 class Turboembed : Cubeembed() {

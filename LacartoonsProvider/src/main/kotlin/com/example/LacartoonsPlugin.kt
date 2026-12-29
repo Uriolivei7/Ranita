@@ -7,9 +7,11 @@ import android.content.Context
 @CloudstreamPlugin
 class LacartoonsPlugin: Plugin() {
     override fun load(context: Context) {
+        LacartoonsProvider.pluginContext = context.applicationContext
         registerMainAPI(LacartoonsProvider())
         registerExtractorAPI(Cubeembed())
         registerExtractorAPI(Turboembed())
+        registerExtractorAPI(EmbedOrigin())
         registerExtractorAPI(Sendvid())
     }
 }

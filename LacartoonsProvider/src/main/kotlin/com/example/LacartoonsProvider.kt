@@ -13,6 +13,10 @@ import android.util.Log
 import org.json.JSONObject
 
 class LacartoonsProvider : MainAPI() {
+    companion object {
+        var pluginContext: android.content.Context? = null
+    }
+
     override var mainUrl = "https://www.lacartoons.com"
     override var name = "LACartoons"
     override var lang = "mx"
@@ -117,6 +121,28 @@ class LacartoonsProvider : MainAPI() {
             this.recommendations = recommendations
             this.tags = tags
         }
+    }
+
+    override fun getVideoInterceptor(extractorLink: ExtractorLink): okhttp3.Interceptor = okhttp3.Interceptor { chain ->
+        val request = chain.request()
+        val host = request.url.host.lowercase()
+        val isDrive = host.contains("googleusercontent.com") || host.contains("google.com")
+        val clean = if (isDrive) {
+            request.newBuilder().removeHeader("Referer")
+                .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36")
+                .build()
+        } else request
+        val first = chain.proceed(clean)
+        if (first.code != 429 && first.code != 503) return@Interceptor first
+        first.close()
+        var last = first
+        for (attempt in 1..2) {
+            Thread.sleep(1000L * attempt)
+            last = chain.proceed(clean)
+            if (last.code != 429 && last.code != 503) break
+            last.close()
+        }
+        last
     }
 
     override suspend fun loadLinks(
