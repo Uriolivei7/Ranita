@@ -431,10 +431,10 @@
         "name": "KimerawebProvider"
     },
     {
-        "fileHash": "sha256-7f396e0f75d57950c6ebea5bd85643f691650ca8522461f40263dfd10a515e4e",
+        "fileHash": "sha256-419da90d7b701672d53846e33030fafd442489f23d785ff0512c15f40d770769",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 32258,
+        "fileSize": 47354,
         "status": 1,
         "language": "es",
         "authors": [
@@ -444,7 +444,7 @@
             "TvSeries",
             "Cartoon"
         ],
-        "version": 29,
+        "version": 9,
         "internalName": "LacartoonsProvider",
         "description": "Contenido en Latino",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/LacartoonsProvider.cs3",
