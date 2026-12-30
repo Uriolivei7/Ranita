@@ -784,6 +784,26 @@
         "name": "ReanimeProvider"
     },
     {
+        "fileHash": "sha256-e98670e222ee378b80f59b8b8deb436cf9b6600f1bec05ed228ab88b167f41d9",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
+        "fileSize": 51562,
+        "status": 1,
+        "language": "es",
+        "authors": [
+            "Ranita"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "version": 1,
+        "internalName": "RepelisHdProvider",
+        "description": "https://repelis-hd.online/",
+        "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/RepelisHdProvider.cs3",
+        "name": "RepelisHdProvider"
+    },
+    {
         "fileHash": "sha256-7ed4638d8f25ed7b62f576be767b9f75ee9660362294b2ecb571c9202c186faa",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
