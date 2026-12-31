@@ -1001,10 +1001,39 @@ internal suspend fun tryByseHttpDanimados(
     return try {
         val site = runCatching { "https://${java.net.URI(parent).host}" }.getOrDefault("https://danimados.cc")
         Log.d(DANI_TAG, "[Byse] flujo HTTP (site=$site) $embedUrl")
+        val embedPage = try {
+            app.get(
+                embedUrl,
+                headers = mapOf("User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36", "Referer" to parent),
+                timeout = 15L
+            ).text
+        } catch (_: Exception) { "" }
+        val deadRegex = Regex("""(?i)(video\s+(?:record\s+)?(?:not\s+found|missing)|file\s+not\s+found|no\s+encontrado|404\s+not\s+found)""")
+        if (deadRegex.containsMatchIn(embedPage)) {
+            Log.w(DANI_TAG, "[Byse] video no encontrado en origen, omitido: $embedUrl")
+            return false
+        }
         val sources = ByseHttpExtractor().extract(embedUrl, parent, site)
         var found = false
         for (s in sources) {
             Log.d(DANI_TAG, "[Byse] source: ${s.url.take(140)} label=${s.label}")
+
+            if (s.url.contains(".m3u8")) {
+                val durationSec = try {
+                    val txt = app.get(
+                        s.url,
+                        headers = mapOf("User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36", "Referer" to site),
+                        timeout = 10L
+                    ).text
+                    Regex("""#EXTINF:([\d.]+)""").findAll(txt)
+                        .mapNotNull { it.groupValues[1].toDoubleOrNull() }.sum()
+                        .takeIf { it > 0.0 }
+                } catch (_: Exception) { null }
+                if (durationSec != null && durationSec < 180.0) {
+                    Log.w(DANI_TAG, "[Byse] preview de ${durationSec.toInt()}s omitido (video incompleto en origen)")
+                    continue
+                }
+            }
             for (sub in s.subtitles) subtitleCallback(sub)
             val type = if (s.url.contains(".m3u8")) ExtractorLinkType.M3U8 else INFER_TYPE
             callback(
@@ -1021,4 +1050,75 @@ internal suspend fun tryByseHttpDanimados(
         Log.w(DANI_TAG, "[Byse] HTTP error: ${e.message}")
         false
     }
+}
+
+
+internal suspend fun tryVidhighDanimados(
+    url: String,
+    callback: (ExtractorLink) -> Unit
+): Boolean {
+    val host = runCatching { java.net.URL(url).host.lowercase() }.getOrDefault("")
+    val code = url.trimEnd('/').substringAfterLast('/')
+    val candidates = mutableListOf(url)
+    if (host.contains("minochinos") || host.contains("morencius") || host.contains("callistanise")) {
+        candidates.add("https://vidhigh-player.com/$code")
+    }
+    val ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36"
+    for (entry in candidates) {
+        val finalUrl = try {
+            app.get(entry, headers = mapOf("User-Agent" to ua), timeout = 15L).url
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            entry
+        }
+        val res = VidhighResolver.resolve(finalUrl) ?: continue
+        res.sources.forEachIndexed { idx, u ->
+            callback(newExtractorLink("Danimados", "Danimados [VidHide${if (idx == 0) "" else " Alt $idx"}]", u) {
+                this.type = if (u.contains(".m3u8") || u.contains(".txt")) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
+                this.referer = res.referer
+                this.headers = mapOf(
+                    "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
+                    "Referer" to res.referer,
+                    "Origin" to res.origin,
+                    "Accept" to "*/*",
+                )
+                this.quality = Qualities.Unknown.value
+            })
+        }
+        Log.d("Danimados", "[VidHide] Turbovio OK entry=$entry urls=${res.sources.size}")
+        return true
+    }
+    return false
+}
+
+internal suspend fun tryStreamwishTurbovioDanimados(
+    code: String,
+    callback: (ExtractorLink) -> Unit
+): Boolean {
+    val ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36"
+    for (entry in listOf("https://playnixes.com/e/$code", "https://streamwish.to/e/$code")) {
+        try {
+            val resp = app.get(entry, headers = mapOf("User-Agent" to ua), timeout = 15L)
+            val res = VidhighResolver.resolve(resp.url) ?: continue
+            res.sources.forEachIndexed { idx, u ->
+                callback(newExtractorLink("Danimados", "Danimados [StreamWish${if (idx == 0) "" else " Alt $idx"}]", u) {
+                    this.type = if (u.contains(".m3u8") || u.contains(".txt")) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
+                    this.referer = res.referer
+                    this.headers = mapOf(
+                        "User-Agent" to ua,
+                        "Referer" to res.referer,
+                        "Origin" to res.origin,
+                        "Accept" to "*/*",
+                    )
+                    this.quality = Qualities.Unknown.value
+                })
+            }
+            Log.d("Danimados", "[SW] Turbovio OK entry=$entry final=${resp.url.take(100)} urls=${res.sources.size}")
+            return true
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            Log.w("Danimados", "[SW] Turbovio fallo entry=$entry: ${e.message}")
+        }
+    }
+    return false
 }

@@ -340,7 +340,11 @@ class DanimadosProvider : MainAPI() {
             if (videoUrl.isNullOrBlank()) continue
 
             val embedLabel = when {
-                videoUrl.contains("callistanise.com") || videoUrl.contains("minochinos.com") -> "VidHide"
+                videoUrl.contains("callistanise.com") || videoUrl.contains("minochinos.com") ||
+                    videoUrl.contains("morencius.com") || videoUrl.contains("mivalyo.com") ||
+                    videoUrl.contains("dinisglows.com") || videoUrl.contains("dhtpre.com") ||
+                    videoUrl.contains("vidhidepro") || videoUrl.contains("vidhide") ||
+                    videoUrl.contains("vidhigh-") -> "VidHide"
                 videoUrl.contains("cubeembed") -> "CubeEmbed"
                 videoUrl.contains("turbovid") -> "TurboVid"
                 videoUrl.contains("waaw") -> "WaaW"
@@ -356,13 +360,27 @@ class DanimadosProvider : MainAPI() {
                 when {
                     videoUrl.contains("byse") || videoUrl.contains("4meplayer.pro") -> {
                         Log.d("Danimados", "loadLinks Byse -> flujo HTTP")
-                        tryByseHttpDanimados(videoUrl, data, subtitleCallback, callback)
+                        val ok = tryByseHttpDanimados(videoUrl, data, subtitleCallback, callback)
+                        if (!ok) {
+
+                            Log.w("Danimados", "loadLinks Byse sin fuentes, omitiendo embed")
+                            continue
+                        }
+                        true
                     }
 
                     videoUrl.contains("callistanise.com") || videoUrl.contains("minochinos.com") ||
-                        videoUrl.contains("vidhidepro") || videoUrl.contains("vidhide") -> {
-                        Log.d("Danimados", "loadLinks VidHide -> unpack links{hls}")
-                        tryVidHideProExtractDanimados(videoUrl, data, subtitleCallback, callback)
+                        videoUrl.contains("morencius.com") || videoUrl.contains("mivalyo.com") ||
+                        videoUrl.contains("dinisglows.com") || videoUrl.contains("dhtpre.com") ||
+                        videoUrl.contains("vidhidepro") || videoUrl.contains("vidhide") ||
+                        videoUrl.contains("vidhigh-") -> {
+                        val isTurbovioCandidate = videoUrl.contains("vidhigh-") ||
+                            videoUrl.contains("minochinos.com") || videoUrl.contains("callistanise.com")
+                        val turbovioOk = if (isTurbovioCandidate) tryVidhighDanimados(videoUrl, callback) else false
+                        if (turbovioOk) true else {
+                            Log.d("Danimados", "loadLinks VidHide -> unpack links{hls}")
+                            tryVidHideProExtractDanimados(videoUrl, data, subtitleCallback, callback)
+                        }
                     }
 
                     videoUrl.contains("voe.") -> {
@@ -374,8 +392,12 @@ class DanimadosProvider : MainAPI() {
                         videoUrl.contains("streamwish") || videoUrl.contains("swdyu.com") ||
                         videoUrl.contains("cybervynx.com") || videoUrl.contains("dumbalag.com") ||
                         videoUrl.contains("awish.pro") -> {
-                        Log.d("Danimados", "loadLinks StreamWish -> parse + WebView")
-                        tryStreamwishDanimados(videoUrl, data, subtitleCallback, callback)
+                        val code = Regex("""/e/([^/?#]+)""").find(videoUrl)?.groupValues?.get(1)
+                        val turbovioOk = if (!code.isNullOrBlank()) tryStreamwishTurbovioDanimados(code, callback) else false
+                        if (turbovioOk) true else {
+                            Log.d("Danimados", "loadLinks StreamWish -> parse + WebView")
+                            tryStreamwishDanimados(videoUrl, data, subtitleCallback, callback)
+                        }
                     }
 
                     videoUrl.contains("ok.ru") -> {

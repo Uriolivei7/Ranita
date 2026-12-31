@@ -481,7 +481,8 @@ class SerieskaoProvider : MainAPI() {
             val knownHosts = listOf(
                 "dood", "do7go", "vidhide", "morencius", "minochinos", "mivalyo", "dinisglows", "dhtpre",
                 "streamwish", "hglink", "swdyu", "cybervynx", "dumbalag", "awish",
-                "voe.sx", "voe", "voe2", "shannoncoldalready.com", "shannoncoldalready"
+                "voe.sx", "voe", "voe2", "shannoncoldalready.com", "shannoncoldalready",
+                "vidhigh", "filesunny", "playnixes", "uqload"
             )
 
             val absoluteUrls = Regex("""(?i)(?:https?:)?//[^\s'"<>\\]+""").findAll(normalized)
@@ -506,6 +507,22 @@ class SerieskaoProvider : MainAPI() {
         var rawMatch = extractDataLink(playerHtml)
         val hasPowFields = playerHtml.contains("POW_CHALLENGE") && playerHtml.contains("POW_SALT")
         val hasLinkFields = playerHtml.contains("LINK_CHALLENGE") && playerHtml.contains("LINK_SALT")
+        if (rawMatch == null && (playerHtml.contains("playServerVast", true) || playerHtml.contains("data-url=", true))) {
+            val staticServers = findPlayerServerUrls(playerHtml)
+            Log.d(TAG, "loadLinks player playServerVast/data-url estatico=${staticServers.size}: $staticServers")
+            if (staticServers.isNotEmpty()) {
+                staticServers.amap { serverUrl ->
+                    loadKaoSourceExtractor(
+                        "Embed69",
+                        fixHostsLinksPreservingVidHide(serverUrl),
+                        playerUrl,
+                        subtitleCallback,
+                        emitTracked,
+                    )
+                }
+                return@coroutineScope true
+            }
+        }
         if (rawMatch == null || !(hasPowFields || hasLinkFields)) {
             Log.d(TAG, "loadLinks player sin dataLink/PoW; intentando WebView: $playerUrl")
             val renderedHtml = renderViaWebView(
