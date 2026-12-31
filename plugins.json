@@ -431,10 +431,10 @@
         "name": "KimerawebProvider"
     },
     {
-        "fileHash": "sha256-419da90d7b701672d53846e33030fafd442489f23d785ff0512c15f40d770769",
+        "fileHash": "sha256-ffc92ad2fa0aab7c6a8a5b15b3f67a841ddcee7c35aed0dc2a564707468d7818",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 47354,
+        "fileSize": 63205,
         "status": 1,
         "language": "es",
         "authors": [
@@ -444,7 +444,7 @@
             "TvSeries",
             "Cartoon"
         ],
-        "version": 9,
+        "version": 10,
         "internalName": "LacartoonsProvider",
         "description": "Contenido en Latino",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/LacartoonsProvider.cs3",
@@ -490,10 +490,10 @@
         "name": "LatanimeProvider"
     },
     {
-        "fileHash": "sha256-0365dba6afa0ed305c943dc8bcd797e3cb2ead7ffa8deeb01ce5a70075cc4c03",
+        "fileHash": "sha256-e614481c0a793fcb3780032fb9af8d7b61b5a16c473910dce4d5a23b32d60a1d",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 133057,
+        "fileSize": 133198,
         "status": 1,
         "language": "es",
         "authors": [
@@ -505,7 +505,7 @@
             "Cartoon",
             "Anime"
         ],
-        "version": 9,
+        "version": 10,
         "internalName": "MhdflixProvider",
         "description": "Contenido en Latino",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/MhdflixProvider.cs3",
