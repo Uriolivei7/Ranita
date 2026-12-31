@@ -183,10 +183,10 @@
     },
     {
         "iconUrl": "https://danimados.cc/favicon.ico",
-        "fileHash": "sha256-71279601a81c97e5336f9bf228958fcf4e0756fb34bf22eb21d3e8612e7d2fbf",
+        "fileHash": "sha256-2a6d64e1d4e1d8ef31118113e19fdb51011049baa2ab74d877cc97ca7b290474",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 126352,
+        "fileSize": 139860,
         "status": 1,
         "language": "mx",
         "authors": [
@@ -195,7 +195,7 @@
         "tvTypes": [
             "Cartoon"
         ],
-        "version": 4,
+        "version": 5,
         "internalName": "DanimadosProvider",
         "description": "Series animadas y caricaturas en Espa\u00f1ol Latino",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/DanimadosProvider.cs3",
@@ -843,10 +843,10 @@
         "name": "SeriesdonghuaProvider"
     },
     {
-        "fileHash": "sha256-115e623be2c1194c358644f1eab33fffe9db69f01aa52d8ff34b357cb1a4cc1c",
+        "fileHash": "sha256-065a22df2bd87030a197d02883b26c77f685a6da87f0cab3539265cbcf3698a3",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 135618,
+        "fileSize": 147521,
         "status": 1,
         "language": "es",
         "authors": [
@@ -858,7 +858,7 @@
             "Cartoon",
             "Anime"
         ],
-        "version": 9,
+        "version": 10,
         "internalName": "SerieskaoProvider",
         "description": "Adaptaci\u00c3\u00b3n SeriesKao",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/SerieskaoProvider.cs3",
