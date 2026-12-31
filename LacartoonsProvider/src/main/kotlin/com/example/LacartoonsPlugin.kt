@@ -13,5 +13,12 @@ class LacartoonsPlugin: Plugin() {
         registerExtractorAPI(Turboembed())
         registerExtractorAPI(EmbedOrigin())
         registerExtractorAPI(Sendvid())
+        registerExtractorAPI(LacartoonsVidHide())
+        registerExtractorAPI(LacartoonsVidHideMorencius())
+        registerExtractorAPI(LacartoonsVidHideMinochinos())
+        registerExtractorAPI(LacartoonsVidHideCallistanise())
+        registerExtractorAPI(LacartoonsVidHideMivalyo())
+        registerExtractorAPI(LacartoonsVidHideDinisglows())
+        registerExtractorAPI(LacartoonsVidHideVidhigh())
     }
 }

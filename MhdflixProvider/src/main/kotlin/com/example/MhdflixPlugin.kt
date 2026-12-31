@@ -14,6 +14,7 @@ class MhdflixPlugin : Plugin() {
         registerExtractorAPI(MhdflixVidHide())
         registerExtractorAPI(MhdflixStreamWish())
         registerExtractorAPI(MhdflixVoe())
+        registerExtractorAPI(MhdflixVoeBrittany())
         registerExtractorAPI(MhdflixVoeYipsu())
         registerExtractorAPI(MhdflixVoeDonald())
         registerExtractorAPI(MhdflixVoeCharles())

@@ -391,6 +391,7 @@ open class MhdflixVoe : ExtractorApi() {
             "Accept-Language" to "en-US,en;q=0.9",
         )
         val voeMirrors = listOf(
+            "https://brittanytotalunder.com",
             "https://yip.su",
             "https://tubelessceliolymph.com",
             "https://charlestoughrace.com",
@@ -752,6 +753,8 @@ open class MhdflixVoe : ExtractorApi() {
         return input.map { (it.code - shift).toChar() }.joinToString("")
     }
 }
+
+class MhdflixVoeBrittany : MhdflixVoe() { override var mainUrl = "https://brittanytotalunder.com" }
 
 class MhdflixVoeYipsu : MhdflixVoe() {
     override val mainUrl = "https://yip.su"

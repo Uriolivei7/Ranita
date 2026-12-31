@@ -1111,7 +1111,7 @@ class MhdflixProvider : MainAPI() {
                         if (!foundByExtractor && isVoeFamily(fixedUrl)) {
                             try {
                                 val voeLinks = mutableListOf<ExtractorLink>()
-                                withTimeout(45000L) {
+                                withTimeout(75000L) {
                                     MhdflixVoe().getUrl(fixedUrl, referer, subtitleCallback) { link ->
                                         if (link.url.isNotBlank()) voeLinks.add(link)
                                     }
@@ -1128,7 +1128,7 @@ class MhdflixProvider : MainAPI() {
                                 }
                                 if (foundByExtractor) Log.d("Mhdflix-Links", "VOE directo OK: $serverName")
                             } catch (e: TimeoutCancellationException) {
-                                Log.w("Mhdflix-Links", "VOE directo timeout (45s): $serverName")
+                                Log.w("Mhdflix-Links", "VOE directo timeout (75s): $serverName")
                             } catch (e: Exception) {
                                 Log.e("Mhdflix-Links", "VOE directo falló: ${e.message}")
                             }
