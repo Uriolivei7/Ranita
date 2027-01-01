@@ -884,10 +884,10 @@
         "name": "SeriesmetroProvider"
     },
     {
-        "fileHash": "sha256-d96243d0855dae367e2231f541a52eb5e958d9daf2b5cd62c8a38547c5dba2ff",
+        "fileHash": "sha256-54a48cbe9ce24ea6b5b1179493184e1f80c740415e028691286b48a55552337f",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 145856,
+        "fileSize": 159119,
         "status": 1,
         "language": "es",
         "authors": [
@@ -899,7 +899,7 @@
             "Cartoon",
             "Anime"
         ],
-        "version": 24,
+        "version": 25,
         "internalName": "SoloLatinoProvider",
         "description": "Contenido en Latino",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/SoloLatinoProvider.cs3",
