@@ -43,7 +43,7 @@
   {
     "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/AnizoneProvider.cs3",
     "status": 1,
-    "version": 4,
+    "version": 5,
     "apiVersion": 1,
     "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
     "name": "AniZone",
@@ -51,11 +51,11 @@
     "authors": [
       "Ranita"
     ],
-    "description": "https://anizone.to/",
+    "description": "https://anizone.st/",
     "tvTypes": [
       "Anime"
     ],
-    "iconUrl": "https://anizone.to/favicon-32x32.png",
+    "iconUrl": "https://anizone.st/favicon-32x32.png",
     "language": "en",
     "fileSize": 39000
   },
@@ -843,7 +843,7 @@
   {
     "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/ElChavo8TVProvider.cs3",
     "status": 1,
-    "version": 1,
+    "version": 2,
     "apiVersion": 1,
     "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
     "name": "ElChavo8TV",
@@ -858,7 +858,7 @@
     ],
     "iconUrl": "https://elchavodel8tv.com/wp-content/uploads/2024/11/cropped-android-chrome-512x512-1-32x32.png",
     "language": "mx",
-    "fileSize": 46000
+    "fileSize": 68000
   },
   {
     "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/master/plugins/MoviePlusProvider.cs3",

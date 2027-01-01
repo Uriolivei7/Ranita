@@ -37,10 +37,10 @@ class ByseHttpExtractor {
             java.net.URI(embedUrl).path?.split("/")?.filter { it.isNotBlank() }?.getOrNull(1)
         }.getOrNull()?.takeIf { it.isNotBlank() }
             ?: throw Exception("Byse: could not read media id from $embedUrl")
-        Log.d("VerAnime", "[Byse] origin=$origin mediaId=$mediaId")
+        Log.d("ElChavo8TV", "[Byse] origin=$origin mediaId=$mediaId")
 
         val challenge = parseJson<ByteChallenge>(
-            postJson("$origin/api/videos/access/challenge", apiHeaders(), "{}")
+            postJson("$origin/api/videos/access/challenge", apiHeaders(originHeader = origin), "{}")
         )
 
         val keyPair = KeyPairGenerator.getInstance("EC").apply {
@@ -72,12 +72,12 @@ class ByseHttpExtractor {
             ),
             client = buildFingerprint(),
             storage = emptyMap(),
-            attributes = mapOf("entropy" to "low"),
+            attributes = emptyMap(),
         )
         val attest = parseJson<ByteAttestResponse>(
-            postJson("$origin/api/videos/access/attest", apiHeaders(), attestBody.toJson())
+            postJson("$origin/api/videos/access/attest", apiHeaders(originHeader = origin), attestBody.toJson())
         )
-        Log.d("VerAnime", "[Byse] attest ok: token=${attest.token.take(16)}... viewer=${attest.viewerId} confidence=${attest.confidence}")
+        Log.d("ElChavo8TV", "[Byse] attest ok: token=${attest.token.take(16)}... viewer=${attest.viewerId} confidence=${attest.confidence}")
 
         val gateHeaders = mapOf(
             "Cookie" to "byse_viewer_id=${attest.viewerId}; byse_device_id=${attest.deviceId}",
@@ -90,33 +90,33 @@ class ByseHttpExtractor {
         val fpBody = ByteFingerprintPayload(fingerprint).toJson()
 
         val captcha = parseJson<ByteCaptchaChallenge>(
-            postJson("$origin/api/videos/$mediaId/embed/captcha", apiHeaders(gateHeaders), fpBody)
+            postJson("$origin/api/videos/$mediaId/embed/captcha", apiHeaders(gateHeaders, origin), fpBody)
         )
-        Log.d("VerAnime", "[Byse] captcha difficulty=${captcha.powDifficulty}")
+        Log.d("ElChavo8TV", "[Byse] captcha difficulty=${captcha.powDifficulty}")
 
         val solution = solvePow(captcha.powNonce, captcha.powDifficulty)
         val verify = parseJson<ByteVerifyResponse>(
             postJson(
                 "$origin/api/videos/$mediaId/embed/captcha/verify",
-                apiHeaders(gateHeaders),
+                apiHeaders(gateHeaders, origin),
                 ByteVerifyRequest(captcha.powToken, solution, fingerprint).toJson()
             )
         )
         if (verify.status != "ok") throw Exception("Byse: PoW verification failed (${verify.status})")
         val captchaToken = verify.token?.takeIf { it.isNotBlank() }
             ?: throw Exception("Byse: missing captcha token")
-        Log.d("VerAnime", "[Byse] captcha ok (token ${captchaToken.take(12)})")
+        Log.d("ElChavo8TV", "[Byse] captcha ok (token ${captchaToken.take(12)})")
 
         val playback = parseJson<BytePlaybackResponse>(
             postJson(
                 "$origin/api/videos/$mediaId/embed/playback",
-                apiHeaders(gateHeaders + ("X-Captcha-Token" to captchaToken)),
+                apiHeaders(gateHeaders + ("X-Captcha-Token" to captchaToken), origin),
                 fpBody
             )
         )
         val encrypted = playback.playback ?: throw Exception("Byse: no playback payload")
         val decryptedJson = decrypt(encrypted)
-        Log.d("VerAnime", "[Byse] decrypted len=${decryptedJson.length}")
+        Log.d("ElChavo8TV", "[Byse] decrypted len=${decryptedJson.length}")
 
         val decrypted = parseJson<ByteDecryptedPlayback>(decryptedJson)
         val subtitles = decrypted.tracks.orEmpty().mapNotNull { track ->
@@ -147,12 +147,19 @@ class ByseHttpExtractor {
         }
     }
 
-    private fun apiHeaders(extra: Map<String, String>? = null): Map<String, String> = buildMap {
+    private fun apiHeaders(extra: Map<String, String>? = null, originHeader: String = "https://filemoon.to"): Map<String, String> = buildMap {
         put("Accept", "*/*")
         put("Accept-Language", "en-US,en;q=0.9")
         put("Cache-Control", "no-cache")
         put("Pragma", "no-cache")
         put("User-Agent", constAndroidChromeUA)
+        put("sec-ch-ua", "\"Chromium\";v=\"146\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"146\"")
+        put("sec-ch-ua-mobile", "?0")
+        put("sec-ch-ua-platform", "\"Windows\"")
+        put("Sec-Fetch-Site", "same-origin")
+        put("Sec-Fetch-Mode", "cors")
+        put("Sec-Fetch-Dest", "empty")
+        put("Origin", originHeader)
         if (extra != null) putAll(extra)
     }
 
@@ -204,6 +211,8 @@ class ByseHttpExtractor {
     private fun urlSafeBase64(bytes: ByteArray): String =
         Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
 
+    private val STABLE_HASH = "aS9kZjN4cTcyMDFhYmNkZWY0NTY3ODlhYmNkZWYwMTIzNDU2Nzg5MDEyMzQ1Njc4OQ"
+
     private fun buildFingerprint() = ByteClientFingerprint(
         userAgent = constAndroidChromeUA,
         pixelRatio = 1,
@@ -212,25 +221,19 @@ class ByseHttpExtractor {
         colorDepth = 24,
         languages = listOf("en-US", "en"),
         timezone = "America/New_York",
-        hardwareConcurrency = 8,
+        hardwareConcurrency = 16,
         touchPoints = 0,
-        webglVendor = "Google Inc. (Intel)",
-        webglRenderer = "ANGLE (Intel, Intel(R) UHD Graphics 630, OpenGL 4.5)",
-        canvasHash = randomHash(),
-        audioHash = randomHash(),
-        webglParamsHash = randomHash(),
-        fontsHash = randomHash(),
-        codecsHash = randomHash(),
-        mediaDevices = "ai0ao0vi0",
+        webglVendor = "Google Inc. (NVIDIA)",
+        webglRenderer = "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        canvasHash = STABLE_HASH,
+        audioHash = STABLE_HASH,
+        webglParamsHash = STABLE_HASH,
+        fontsHash = STABLE_HASH,
+        codecsHash = STABLE_HASH,
+        mediaDevices = "aapp0vv0",
         pointerType = "fine,hover",
-        extra = mapOf("vendor" to "", "appVersion" to "5.0 (X11)"),
+        extra = mapOf("vendor" to "Google Inc.", "appVersion" to "5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36"),
     )
-
-    private fun randomHash(): String {
-        val bytes = ByteArray(32)
-        SecureRandom().nextBytes(bytes)
-        return urlSafeBase64(bytes)
-    }
 
     // ================================ PoW =================================
 

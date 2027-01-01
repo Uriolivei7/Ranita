@@ -366,13 +366,76 @@ class ElChavo8TVProvider : MainAPI() {
             Log.w(TAG, "[Byse] embed falló: ${e.message}")
             return false
         }
-        if (!html.contains("Byse Frontend")) {
-            Log.d(TAG, "[Byse] no es Byse Frontend")
-            return false
+        var activeUrl = embedUrl
+        var activeHtml = html
+        if (!activeHtml.contains("Byse Frontend")) {
+
+            val code = Regex("""/e/([^/?#]+)""").find(embedUrl)?.groupValues?.get(1)
+            val hub = runCatching { "https://${java.net.URI(embedUrl).host}" }.getOrNull()
+            val frameUrl = if (code != null && hub != null) {
+                try {
+                    val resp = app.get("$hub/api/videos/$code/embed/details",
+                        headers = browserHeaders + ("Referer" to pageUrl), timeout = 15L)
+                    val det = resp.text
+                    if (resp.code != 200 || det.contains("video record missing") || det.contains("video not found")) {
+                        Log.d(TAG, "[Byse] video no encontrado en origen (HTTP ${resp.code} code=$code), omitido")
+                        return false
+                    }
+                    Regex(""""embed_frame_url"\s*:\s*"([^"]+)"""").find(det)?.groupValues?.get(1)
+                        ?.replace("\\/", "/")
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    null
+                }
+            } else null
+            if (frameUrl.isNullOrBlank()) {
+                Log.d(TAG, "[Byse] no es Byse Frontend ni tiene embed_frame_url")
+                return false
+            }
+            activeUrl = frameUrl
+            activeHtml = try {
+                app.get(frameUrl, headers = browserHeaders + ("Referer" to embedUrl), timeout = 20L).text
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.w(TAG, "[Byse] frame falló: ${e.message}")
+                return false
+            }
+            Log.d(TAG, "[Byse] frame=$frameUrl len=${activeHtml.length} frontend=${activeHtml.contains("Byse Frontend")}")
+        }
+        if (!activeHtml.contains("Byse Frontend")) {
+            Log.d(TAG, "[Byse] frame usa frontend nuevo -> ByseNewExtractor")
+            return try {
+                val hubRef = runCatching { "https://${java.net.URI(pageUrl).host}" }.getOrDefault(mainUrl)
+                val sources = ByseNewExtractor().extract(activeUrl, embedUrl, hubRef)
+                Log.d(TAG, "[ByseNew] sources=${sources.size}")
+                var ok = false
+                for (s in sources) {
+                    for (sub in s.subtitles) subtitleCallback(sub)
+                    val frameOrigin = "https://${java.net.URI(activeUrl).host}"
+                    val isHls = s.url.contains(".m3u8", ignoreCase = true)
+                    val linkTitle = listOfNotNull("Servidor 1 Byse", s.label).joinToString(" - ")
+                    callback(newExtractorLink(name, linkTitle, s.url, if (isHls) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO) {
+                        this.referer = "$frameOrigin/"
+                        this.headers = mapOf(
+                            "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+                            "Accept" to "*/*",
+                            "Origin" to frameOrigin,
+                            "Referer" to "$frameOrigin/",
+                        )
+                        this.quality = Qualities.Unknown.value
+                    })
+                    ok = true
+                }
+                ok
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.w(TAG, "[ByseNew] error: ${e.message}")
+                false
+            }
         }
         return try {
             val hubHost = runCatching { "https://${java.net.URI(pageUrl).host}" }.getOrDefault(mainUrl)
-            val sources = ByseHttpExtractor().extract(embedUrl, pageUrl, hubHost)
+            val sources = ByseHttpExtractor().extract(activeUrl, pageUrl, hubHost)
             Log.d(TAG, "[Byse] sources=${sources.size}")
             var ok = false
             for (s in sources) {

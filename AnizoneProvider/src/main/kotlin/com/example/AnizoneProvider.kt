@@ -33,7 +33,7 @@ import com.lagradost.cloudstream3.newSubtitleFile
 
 class AnizoneProvider : MainAPI() {
 
-    override var mainUrl = "https://anizone.to"
+    override var mainUrl = "https://anizone.st"
     override var name = "AniZone"
     override val supportedTypes = setOf(
         TvType.Anime,
