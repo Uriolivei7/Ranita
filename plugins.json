@@ -83,10 +83,10 @@
         "name": "AnimeparadiseProvider"
     },
     {
-        "fileHash": "sha256-5d7472d07d5846ddadc63ec55b4b83985595965b98b06dfaeff2075f6c596fbf",
+        "fileHash": "sha256-f3993e0739431ceae174e548f9bae8b1611ade475dae7051470d94d36add9150",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 40560,
+        "fileSize": 40559,
         "status": 1,
         "language": "en",
         "authors": [
@@ -95,7 +95,7 @@
         "tvTypes": [
             "Anime"
         ],
-        "version": 4,
+        "version": 5,
         "internalName": "AnizoneProvider",
         "description": "Anizone.to Anime subtitulado y con multiples doblajes",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/AnizoneProvider.cs3",
@@ -261,10 +261,10 @@
         "name": "DoramasytProvider"
     },
     {
-        "fileHash": "sha256-6a348a621911c5c5023e96d0bf91748207d46c951788245b68eae90a9b8b5ae5",
+        "fileHash": "sha256-2ddb9b731ad10260fef7432d90049d2730804628d99216f234e0c1d2bca32a15",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/Uriolivei7/Ranita",
-        "fileSize": 46634,
+        "fileSize": 70165,
         "status": 1,
         "language": "es",
         "authors": [
@@ -276,7 +276,7 @@
             "Cartoon",
             "Anime"
         ],
-        "version": 7,
+        "version": 2,
         "internalName": "ElChavo8TVProvider",
         "description": "El Chavo del 8 y Chespirito - Episodios completos",
         "url": "https://raw.githubusercontent.com/Uriolivei7/Ranita/builds/ElChavo8TVProvider.cs3",
