@@ -4,7 +4,6 @@ import android.util.Base64
 import android.util.Log
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.lagradost.cloudstream3.*
-import com.lagradost.cloudstream3.network.CloudflareKiller
 import com.lagradost.cloudstream3.utils.*
 import com.lagradost.cloudstream3.utils.AppUtils.toJson
 import com.lagradost.cloudstream3.utils.AppUtils.tryParseJson
@@ -66,8 +65,6 @@ class SoloLatinoProvider : MainAPI() {
     override val hasChromecastSupport = true
     override val hasDownloadSupport = true
 
-    private val cloudflareKiller = CloudflareKiller()
-
     private val baseHeaders = mapOf(
         "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
         "Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
@@ -91,17 +88,27 @@ class SoloLatinoProvider : MainAPI() {
         for (i in 0 until retries) {
             try {
                 Log.d("SoloLatino", "safeAppGet - Intento ${i + 1}/$retries para URL: $url")
-                val res = app.get(url, timeout = timeoutMs, headers = baseHeaders, interceptor = cloudflareKiller)
-                Log.d("SoloLatino", "safeAppGet - HTTP ${res.code} para URL: $url")
-                when {
-                    res.isSuccessful -> return res.text
-                    res.code == 429 -> {
-                        Log.w("SoloLatino", "safeAppGet - Rate limit 429, esperando 15s para: $url")
-                        delay(15000L)
-                        continue
-                    }
-                    else -> Log.w("SoloLatino", "safeAppGet - HTTP ${res.code} no exitoso para: $url")
+                val res = app.get(url, timeout = timeoutMs, headers = baseHeaders)
+                val body = res.text
+                Log.d("SoloLatino", "safeAppGet - HTTP ${res.code} len=${body.length} para URL: $url")
+                if (res.code == 200 && !isCfChallenge(body)) return body
+                if (res.code == 429) {
+                    Log.w("SoloLatino", "safeAppGet - Rate limit 429, esperando 15s para: $url")
+                    delay(15000L)
+                    continue
                 }
+                if (res.code == 403 || res.code == 503 || isCfChallenge(body)) {
+                    Log.w("SoloLatino", "safeAppGet - challenge HTTP ${res.code}, usando WebView para: $url")
+                    val ready = "(function(){var t=(document.title||'').toLowerCase();var h=document.documentElement.outerHTML;return !t.includes('just a moment')&&!t.includes('un momento')&&!h.includes('cf-challenge-running')&&h.length>2000;})()"
+                    val rendered = renderViaWebView(url, mainUrl, waitMs = 18000L, readyJs = ready)
+                    if (!rendered.isNullOrBlank() && !isCfChallenge(rendered)) {
+                        Log.d("SoloLatino", "safeAppGet - WebView OK len=${rendered.length} para: $url")
+                        return rendered
+                    }
+                    Log.w("SoloLatino", "safeAppGet - WebView no resolvio challenge para: $url")
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e("SoloLatino", "safeAppGet - Error intento ${i + 1}: ${e.message}", e)
             }
@@ -932,6 +939,14 @@ private fun decryptAESLocal(encryptedBase64: String, aesKey: ByteArray): String?
     }
 }
 
+private fun isCfChallenge(html: String): Boolean {
+    val title = Regex("""<title[^>]*>([^<]*)</title>""", RegexOption.IGNORE_CASE)
+        .find(html)?.groupValues?.get(1)?.lowercase().orEmpty()
+    val challengeTitle = title.contains("just a moment") || title.contains("un momento") || title.contains("attention required")
+    val challengeBox = html.contains("cf-challenge-running") || html.contains("challenge-error-text") || html.contains("cf_chl_opt")
+    return challengeTitle && (challengeBox || html.length < 15000)
+}
+
 private const val SW_READY_JS = "h.includes('.m3u8')||h.includes('jwplayer')"
 private const val DUMP_JS = "(function(){try{NativeBridge.onHtml(document.documentElement.outerHTML);}catch(e){NativeBridge.onHtml('ERR:'+e);}})()"
 
@@ -1013,7 +1028,7 @@ private suspend fun renderViaWebView(pageUrl: String, referer: String?, waitMs: 
                 }
 
                 override fun onReceivedError(view: WebView?, errorCode: Int, description: String?, failingUrl: String?) {
-                    if (!deferred.isCompleted) deferred.complete(null)
+                    Log.w("SoloLatino", "[WebView] recurso fallo $errorCode ${failingUrl?.take(80)}")
                 }
             }
             if (!referer.isNullOrBlank()) webView.loadUrl(pageUrl, mapOf("Referer" to referer))
@@ -1411,6 +1426,13 @@ suspend fun loadSourceNameExtractor(
             }
         }
         domain.contains("streamwish") -> {
+            val code = Regex("""/e/([^/?#]+)""").find(url)?.groupValues?.get(1)
+            val turbovioOk = if (!code.isNullOrBlank()) {
+                tryStreamwishTurbovio(code, source, callback)
+            } else false
+            if (turbovioOk) {
+                true
+            } else {
             loadExtractor(url, referer, subtitleCallback) { link -> emitWrapped(link) }
             if (count == 0) {
                 Log.d("SoloLatino", "[SW] extractor 0 links, probando WebView: $url")
@@ -1433,6 +1455,38 @@ suspend fun loadSourceNameExtractor(
                 }
                 if (count == 0) Log.w("SoloLatino", "[SW] WebView sin links: $url")
             }
+            true
+            }
+        }
+        domain.contains("vidhigh-") || domain.contains("filesunny") || domain.contains("playnixes") || domain.endsWith("-play.com") -> {
+            val label = if (domain.contains("filesunny") || domain.contains("playnixes") || domain.endsWith("-play.com")) "StreamWish" else "VidHigh"
+            val finalUrl = try {
+                app.get(url, headers = mapOf("User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36"),
+                    timeout = 15L).url
+            } catch (_: Exception) { url }
+            val res = VidhighResolver.resolve(finalUrl)
+            if (res == null) {
+                false
+            } else {
+                res.sources.forEachIndexed { idx, u ->
+                    count++
+                    callback(newExtractorLink("SoloLatino", "$source[$label${if (idx == 0) "" else " Alt $idx"}]", u) {
+                        this.type = if (u.contains(".m3u8") || u.contains(".txt")) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
+                        this.referer = res.referer
+                        this.headers = mapOf(
+                            "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
+                            "Referer" to res.referer,
+                            "Origin" to res.origin,
+                            "Accept" to "*/*",
+                        )
+                        this.quality = Qualities.Unknown.value
+                    })
+                }
+                true
+            }
+        }
+        domain.contains("uqload.") -> {
+            count += tryUqloadSl(url, source, callback)
             true
         }
         else -> false
@@ -1798,6 +1852,75 @@ private suspend fun tryVoeExtraction(
     } catch (e: Exception) {
         Log.e("SoloLatino", "[Voe] error: ${e.message}")
         false
+    }
+}
+
+private suspend fun tryStreamwishTurbovio(
+    code: String,
+    source: String,
+    callback: (ExtractorLink) -> Unit
+): Boolean {
+    val ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36"
+    val candidates = listOf(
+        "https://playnixes.com/e/$code",
+        "https://streamwish.to/e/$code",
+        "https://hglink.to/e/$code",
+    )
+    for (entry in candidates) {
+        try {
+            val resp = app.get(entry, headers = mapOf("User-Agent" to ua), timeout = 15L)
+            val finalUrl = resp.url
+            val res = VidhighResolver.resolve(finalUrl) ?: continue
+            res.sources.forEachIndexed { idx, u ->
+                callback(newExtractorLink("SoloLatino", "$source[StreamWish${if (idx == 0) "" else " Alt $idx"}]", u) {
+                    this.type = if (u.contains(".m3u8") || u.contains(".txt")) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
+                    this.referer = res.referer
+                    this.headers = mapOf(
+                        "User-Agent" to ua,
+                        "Referer" to res.referer,
+                        "Origin" to res.origin,
+                        "Accept" to "*/*",
+                    )
+                    this.quality = Qualities.Unknown.value
+                })
+            }
+            Log.d("SoloLatino", "[SW] Turbovio OK entry=$entry final=${finalUrl.take(100)} urls=${res.sources.size}")
+            return true
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            Log.w("SoloLatino", "[SW] Turbovio fallo entry=$entry: ${e.message}")
+        }
+    }
+    return false
+}
+
+private suspend fun tryUqloadSl(
+    url: String,
+    source: String,
+    callback: (ExtractorLink) -> Unit
+): Int {
+    val host = runCatching { java.net.URL(url).host }.getOrDefault("uqload.vc")
+    val origin = "https://$host/"
+    val ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36"
+    return try {
+        val html = app.get(url, headers = mapOf("User-Agent" to ua, "Referer" to "https://embed69.org/"), timeout = 15L).text
+        val unpacked = unpackPackedJS(html) ?: html
+        val urls = Regex("""https?://[^"'\s\\]+\.(?:m3u8|mp4)[^"'\s\\]*""")
+            .findAll(unpacked).map { it.value }.distinct().toList()
+        for (u in urls) {
+            callback(newExtractorLink("SoloLatino", "$source[Uqload]", u) {
+                this.type = if (u.contains(".m3u8")) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
+                this.referer = origin
+                this.headers = mapOf("User-Agent" to ua, "Referer" to origin)
+                this.quality = Qualities.Unknown.value
+            })
+        }
+        Log.d("SoloLatino", "[Uqload] host=$host unpacked=${unpacked != html} urls=${urls.size}")
+        urls.size
+    } catch (e: Exception) {
+        if (e is kotlinx.coroutines.CancellationException) throw e
+        Log.w("SoloLatino", "[Uqload] fallo: ${e.message}")
+        0
     }
 }
 
